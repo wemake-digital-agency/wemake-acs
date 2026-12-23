@@ -3,6 +3,14 @@
 Releases and other changes, newest on top. Every entry: What, Why, Verify, Rollback, Task.
 Versions before 1.62.1 have no entries here; see the git history.
 
+## 2026-12-23 - 1.63.2: version in the address of the front-end script
+
+What: `inc/frontend.php`: `assets/js/wemake-acs.js` is loaded with `?ver=<plugin version>`, like the CSS (was loaded without a version). Version 1.63.2. No other code changes.
+Why: The script had the same address in every release, so a CDN or a browser that keeps scripts for a long time went on serving the old file after an update. The new HTML and CSS then met the old script: the accessibility button was visible, but a click did not open the panel. Seen after an update from 1.49 to 1.63.1 behind Cloudflare, on pages that WP Rocket does not optimize (cart, 404, logged-in users).
+Verify: View source of a page without script minification: the address is `.../wemake-acs/assets/js/wemake-acs.js?ver=1.63.2`, and the button opens the panel. On a site with WP Rocket clear its whole cache first (see README "Updating a site by hand").
+Rollback: Publish a release with the previous code and a higher version.
+Task: -
+
 ## 2026-11-25 - 1.63.1: update notice visible on the Plugins screen
 
 What: `assets/css/admin.css` and `assets/css/admin.sass`: removed the old updater's rules for `#wemake-acs-update` (`.notice > p {display: none}` and friends). Version 1.63.1.

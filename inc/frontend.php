@@ -12,7 +12,7 @@ add_action('wp_enqueue_scripts', function(){
 
     wp_enqueue_style('wmacs-style',     WMACS_URI.'/assets/css/wemake-acs.css', array(), WMACS_PLUGIN_VERSION, 'all');
 
-    wp_enqueue_script('wmacs-js',       WMACS_URI.'/assets/js/wemake-acs.js', array(), null, true);
+    wp_enqueue_script('wmacs-js',       WMACS_URI.'/assets/js/wemake-acs.js', array(), WMACS_PLUGIN_VERSION, true);
 
 
 
