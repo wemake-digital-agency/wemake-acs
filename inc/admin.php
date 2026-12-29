@@ -65,6 +65,7 @@ function wmacs_plugin_settings_page() {
 
     $groups = array(
         'tools'        => __('Tools', 'wemake-acs'),
+        'statement'    => __('Accessibility statement', 'wemake-acs'),
         'style'        => __('Style', 'wemake-acs'),
         'visibility'   => __('Visibility', 'wemake-acs'),
         'position_pc'  => __('Position (PC)', 'wemake-acs'),
@@ -101,6 +102,10 @@ function wmacs_plugin_settings_page() {
                         ?>
                     </div>
 
+                    <?php if ($group == 'statement') { ?>
+                        <p class="description"><?php esc_html_e('The panel shows a link to this page. Without a page there is no link.', 'wemake-acs'); ?></p>
+                    <?php } ?>
+
                     <?php if ($group == 'style') { ?>
                         <p class="wmacs-contrast" role="status"
                            data-text="<?php esc_attr_e('Hard to read: the contrast of "%1$s" and "%2$s" is %3$s, at least %4$s is needed.', 'wemake-acs'); ?>"></p>
@@ -134,7 +139,24 @@ function wmacs_settings_field($key, $option) {
             </label>
         <?php }
 
-    } elseif ($option['type'] == 'checkbox') { ?>
+    } elseif ($option['type'] == 'page') { ?>
+
+        <label class="wmacs-field" for="<?php echo esc_attr($id); ?>">
+            <?php
+            echo esc_html($option['title']);
+
+            // Prints nothing on a site without pages
+            wp_dropdown_pages(array(
+                'name'              => esc_attr($key),
+                'id'                => esc_attr($id),
+                'selected'          => (int) $value,
+                'show_option_none'  => esc_html__('No page', 'wemake-acs'),
+                'option_none_value' => '0',
+            ));
+            ?>
+        </label>
+
+    <?php } elseif ($option['type'] == 'checkbox') { ?>
 
         <label class="wmacs-field" for="<?php echo esc_attr($id); ?>">
             <input type="checkbox" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="1"<?php checked(!empty($value)); ?>>

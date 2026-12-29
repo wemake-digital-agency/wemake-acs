@@ -7,12 +7,18 @@
         STEP = 20,
         MAX = 200,
         // Only one mode of a group can be on
-        GROUPS = [["contrast", "contrast-negative", "contrast-light"], ["cursor-w", "cursor-b"]];
+        GROUPS = [["contrast", "contrast-negative", "contrast-light"], ["cursor-w", "cursor-b"]],
+        // These change the text, so enlarged text is measured again after them
+        TEXT = ["zoomIn", "zoomOut", "clear", "fonts", "spacing"];
 
     var html = document.documentElement,
         root, opener, panel,
         state = {on: [], zoom: 100},
-        fonts = [];
+        fonts = [],
+        held = [],
+        userVideos = [],
+        lastUserAction = 0,
+        motionTimer;
 
     // ---------- Saved choice ----------
 
@@ -102,6 +108,99 @@
         });
     }
 
+    // ---------- Stop animations: CSS animations are stopped by the styles, the rest here ----------
+
+    function hold(el, stop, resume) {
+        stop();
+
+        if (held.some(function (item) { return item.el === el; })) return;
+
+        held.push({el: el, resume: resume});
+    }
+
+    function stopMotion() {
+        var $ = window.jQuery;
+
+        document.querySelectorAll("video").forEach(function (video) {
+            // Only videos that play by themselves, not one that the visitor started
+            if (video.paused || !(video.autoplay || video.loop || video.muted) || userVideos.indexOf(video) >= 0) return;
+
+            hold(video, function () {
+                video.pause();
+            }, function () {
+                var playing = video.play();
+                if (playing) playing.catch(function () {});
+            });
+        });
+
+        document.querySelectorAll("marquee").forEach(function (el) {
+            if (el.stop) hold(el, function () { el.stop(); }, function () { el.start(); });
+        });
+
+        document.querySelectorAll(".swiper, .swiper-container").forEach(function (el) {
+            var auto = el.swiper && el.swiper.autoplay;
+
+            if (auto && auto.running) hold(el, function () { auto.stop(); }, function () { auto.start(); });
+        });
+
+        document.querySelectorAll(".slick-initialized").forEach(function (el) {
+            var slick = el.slick;
+
+            if (slick && slick.options.autoplay && !slick.paused) hold(el, function () { slick.slickPause(); }, function () { slick.slickPlay(); });
+        });
+
+        if (!$ || !$.fn) return;
+
+        document.querySelectorAll(".owl-loaded").forEach(function (el) {
+            var owl = $(el).data("owl.carousel");
+
+            if (owl && owl.settings && owl.settings.autoplay) {
+                hold(el, function () { $(el).trigger("stop.owl.autoplay"); }, function () { $(el).trigger("play.owl.autoplay"); });
+            }
+        });
+
+        document.querySelectorAll(".flexslider").forEach(function (el) {
+            var flex = $(el).data("flexslider");
+
+            if (flex && flex.playing) hold(el, function () { flex.pause(); }, function () { flex.play(); });
+        });
+    }
+
+    // Again every second: carousels start late, or start again after a resize
+    function motion() {
+        window.clearInterval(motionTimer);
+
+        if (isOn("motion")) {
+            stopMotion();
+            motionTimer = window.setInterval(stopMotion, 1000);
+        } else {
+            held.forEach(function (item) {
+                try {
+                    item.resume();
+                } catch (e) {
+                    // The page removed the carousel in the meantime
+                }
+            });
+            held = [];
+        }
+    }
+
+    function watchVideos() {
+        ["pointerdown", "keydown"].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                if (!root.contains(e.target)) lastUserAction = Date.now();
+            }, true);
+        });
+
+        document.addEventListener("play", function (e) {
+            if (Date.now() - lastUserAction < 1000) {
+                if (userVideos.indexOf(e.target) < 0) userVideos.push(e.target);
+            } else if (isOn("motion")) {
+                stopMotion();
+            }
+        }, true);
+    }
+
     // ---------- Applying the choice ----------
 
     // Boxes without content: pictures and overlays that must not get the plain background of a contrast mode
@@ -170,14 +269,12 @@
     function run(action) {
         if (action === "clear") {
             state = {on: [], zoom: 100};
-            zoom();
         } else if (action === "zoomIn" || action === "zoomOut") {
             var size = Math.min(MAX, Math.max(100, state.zoom + (action === "zoomIn" ? STEP : -STEP)));
 
             if (size === state.zoom) return;
 
             state.zoom = size;
-            zoom();
         } else if (isOn(action)) {
             state.on.splice(state.on.indexOf(action), 1);
         } else {
@@ -194,6 +291,8 @@
 
         showModes();
         showZoom();
+        if (TEXT.indexOf(action) >= 0) zoom();
+        motion();
         save();
         pageChanged();
     }
@@ -309,8 +408,10 @@
 
         load();
         bind();
+        watchVideos();
         showModes();
         showZoom();
+        motion();
 
         if (state.zoom > 100) {
             zoom();

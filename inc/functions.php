@@ -11,8 +11,25 @@ function wmacs_load_textdomain() {
     if (is_textdomain_loaded(WMACS_PLUGIN_SLUG)) return;
 
     $locale = is_admin() && function_exists('get_user_locale') ? get_user_locale() : get_locale();
+    $file   = wmacs_get_translation($locale);
 
-    load_textdomain(WMACS_PLUGIN_SLUG, WMACS_ABSPATH . '/languages/' . $locale . '.mo');
+    if ($file) load_textdomain(WMACS_PLUGIN_SLUG, $file);
+
+}
+
+/**
+ * The translation file for a locale: its own one, or another one of the same language ("ru" gets ru_RU).
+ */
+function wmacs_get_translation($locale) {
+
+    $dir = WMACS_ABSPATH . '/languages/';
+
+    if (preg_match('/^[a-zA-Z_-]+$/', $locale) && is_file($dir . $locale . '.mo')) return $dir . $locale . '.mo';
+
+    $languages = array('he' => 'he_IL', 'iw' => 'he_IL', 'ru' => 'ru_RU', 'ar' => 'ar');
+    $parts     = preg_split('/[_-]/', strtolower($locale));
+
+    return isset($languages[$parts[0]]) ? $dir . $languages[$parts[0]] . '.mo' : '';
 
 }
 
@@ -36,8 +53,12 @@ function wmacs_get_options() {
         'grayscale'          => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Grayscale', 'wemake-acs')),
         'enable_readability' => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Readable font', 'wemake-acs')),
         'highlight_links'    => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Highlight links', 'wemake-acs')),
+        'text_spacing'       => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Text spacing', 'wemake-acs')),
+        'stop_motion'        => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Stop animations', 'wemake-acs')),
         'white_cursor'       => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Big white cursor', 'wemake-acs')),
         'black_cursor'       => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Big black cursor', 'wemake-acs')),
+
+        'statement_page'     => array('group' => 'statement', 'type' => 'page', 'default' => 0, 'title' => __('Page', 'wemake-acs')),
 
         'button_color'       => array('group' => 'style', 'type' => 'color', 'default' => '#116FFF', 'title' => __('Button', 'wemake-acs')),
         'icon_color'         => array('group' => 'style', 'type' => 'color', 'default' => '#FFFFFF', 'title' => __('Icon', 'wemake-acs')),
@@ -86,7 +107,9 @@ function wmacs_get_option($key) {
 
     if (!get_option('wmacs_set_default_options')) return $option['default'];
 
-    $value = get_option('wmacs_' . $key);
+    $value = get_option('wmacs_' . $key, null);
+
+    if ($value === null) return $option['default']; // added in an update, after the settings were saved
 
     if ($option['type'] == 'checkbox') return !empty($value);
 
@@ -97,17 +120,36 @@ function wmacs_get_option($key) {
 }
 
 /**
- * Only allowed values: a checkbox, one of the listed radio options, a color (#hex, rgb(), rgba() or a color name).
+ * Only allowed values: a checkbox, one of the listed radio options, the ID of a page, a color (#hex, rgb(), rgba()
+ * or a color name).
  */
 function wmacs_sanitize_option_value($option, $value) {
 
     if ($option['type'] == 'checkbox') return !empty($value) ? 1 : 0;
+
+    if ($option['type'] == 'page') return is_scalar($value) && get_post_type((int) $value) === 'page' ? (int) $value : 0;
 
     $value = is_string($value) ? trim($value) : '';
 
     if ($option['type'] == 'radio') return isset($option['options'][$value]) ? $value : $option['default'];
 
     return preg_match('/^[#a-zA-Z0-9(),.% ]{1,40}$/', $value) ? $value : $option['default'];
+
+}
+
+/**
+ * Address of the accessibility statement in the language of the current page (WPML, Polylang),
+ * or an empty string when no page is chosen or it isn't public.
+ */
+function wmacs_get_statement_url() {
+
+    $page = wmacs_get_option('statement_page');
+
+    if (!$page) return '';
+
+    $page = (int) apply_filters('wpml_object_id', $page, 'page', true);
+
+    return get_post_status($page) === 'publish' ? (string) get_permalink($page) : '';
 
 }
 

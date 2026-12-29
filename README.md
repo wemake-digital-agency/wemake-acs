@@ -26,7 +26,16 @@ No build step, no libraries: edit the files directly.
   tool is a class `wm-plg-acs-<action>` on `<html>` and `<body>`.
 - `assets/css/wemake-acs.css` - first the widget (with `!important`, so themes can't break it), then the display modes.
 - `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
-- `languages/he_IL.po` and `.mo` - Hebrew. Other languages show English texts. After a change in the `.po` compile the `.mo`.
+- `languages/` - Hebrew (`he_IL`), Russian (`ru_RU`) and Arabic (`ar`), `.po` and `.mo`. Another locale of the same
+  language uses the same file (`wmacs_get_translation()`), other languages show English texts. A new text goes into all
+  three `.po` files; compile the `.mo` after that.
+
+A new tool: a setting in `wmacs_get_options()` (group `tools`), its action in `$tools` and an icon in `inc/frontend.php`,
+the rules for `html.wm-plg-acs-<action>` in the CSS. It is on by default, also on sites that already saved their settings.
+
+"Stop animations" stops CSS animations and transitions, videos that play by themselves, Owl Carousel, Slick, Swiper,
+FlexSlider, `<marquee>` and `.md-marquee`. It doesn't stop GIFs, canvas, videos in an iframe (YouTube, Vimeo) or movement by
+another script: for that a theme checks the class `wm-plg-acs-motion` on `<html>`.
 
 A theme may move the button: `#wemake-plg-acs-frontend { top: 200px }`.
 

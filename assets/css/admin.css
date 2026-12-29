@@ -51,6 +51,15 @@
     cursor: pointer;
 }
 
+.wmacs-card-statement .wmacs-fields {
+    grid-template-columns: 1fr;
+}
+
+.wmacs-wrap .wmacs-field select {
+    min-width: 0;
+    max-width: min(420px, 100%);
+}
+
 .wmacs-wrap .wmacs-field input[type="text"] {
     width: 110px;
 }

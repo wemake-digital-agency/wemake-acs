@@ -67,6 +67,15 @@ msgstr "צבעי ברירת מחדל"
 msgid "Hard to read: the contrast of \"%1$s\" and \"%2$s\" is %3$s, at least %4$s is needed."
 msgstr "קשה לקריאה: הניגודיות בין \"%1$s\" ל\"%2$s\" היא %3$s, נדרש לפחות %4$s."
 
+msgid "Page"
+msgstr "עמוד"
+
+msgid "No page"
+msgstr "ללא עמוד"
+
+msgid "The panel shows a link to this page. Without a page there is no link."
+msgstr "בחלון הכלים יופיע קישור לעמוד הזה. אם לא נבחר עמוד, הקישור לא יופיע."
+
 msgid "Accessibility tools"
 msgstr "כלי נגישות"
 
@@ -100,6 +109,12 @@ msgstr "פונט קריא"
 msgid "Highlight links"
 msgstr "הדגשת קישורים"
 
+msgid "Text spacing"
+msgstr "ריווח טקסט"
+
+msgid "Stop animations"
+msgstr "עצירת אנימציות"
+
 msgid "Big white cursor"
 msgstr "סמן לבן גדול"
 
@@ -108,6 +123,9 @@ msgstr "סמן שחור גדול"
 
 msgid "Reset"
 msgstr "איפוס"
+
+msgid "Accessibility statement"
+msgstr "הצהרת נגישות"
 
 msgid "(opens in a new tab)"
 msgstr "(נפתח בלשונית חדשה)"

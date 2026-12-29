@@ -118,9 +118,12 @@ function wmacs_icon($name) {
         'grayscale'         => '<path d="M12 3.5s6 6.2 6 10.7a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path d="M12 9v11M12 12.5h5.4M12 16.3h5.3"/>',
         'fonts'             => '<path d="M3.5 18.5L8.5 5.5l5 13M5.3 14h6.4"/><circle cx="17.7" cy="15.5" r="3"/><path d="M20.7 12.3v6.2"/>',
         'links'             => '<path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7L12 17.7"/>',
+        'spacing'           => '<path d="M10.5 6h10M10.5 12h10M10.5 18h10M5 4.5v15M2.8 6.7L5 4.5l2.2 2.2M2.8 17.3L5 19.5l2.2-2.2"/>',
+        'motion'            => '<circle cx="12" cy="12" r="8.5"/><path d="M9.8 9v6M14.2 9v6"/>',
         'cursor-w'          => '<path d="M6 3.5l12.5 9.7-5.6.7 3 5.7-2.7 1.4-3-5.8L6 19z"/>',
         'cursor-b'          => '<path d="M6 3.5l12.5 9.7-5.6.7 3 5.7-2.7 1.4-3-5.8L6 19z" fill="currentColor"/>',
         'clear'             => '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.8M4.5 4.3v4.5H9"/>',
+        'statement'         => '<path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM14 3.5V8h4.5M9 12.5h6M9 16h6"/>',
         'check'             => '<path d="M6 12.5l4 4 8-9"/>',
     );
 
@@ -139,8 +142,8 @@ function wmacs_frontend() {
     // Without a translation the panel is in English, also on a page in another language
 
     $translated = is_textdomain_loaded(WMACS_PLUGIN_SLUG);
-    $lang       = $translated ? get_bloginfo('language') : 'en';
-    $dir        = $translated && is_rtl() ? 'rtl' : 'ltr';
+    $lang       = $translated ? str_replace('_', '-', get_locale()) : 'en';
+    $dir        = preg_match('/^(he|iw|ar)\b/i', $lang) ? 'rtl' : 'ltr';
 
     $classes = array(
         '-pos-pc-' . wmacs_get_option('position_pc'),
@@ -162,12 +165,15 @@ function wmacs_frontend() {
         'grayscale'          => 'grayscale',
         'enable_readability' => 'fonts',
         'highlight_links'    => 'links',
+        'text_spacing'       => 'spacing',
+        'stop_motion'        => 'motion',
         'white_cursor'       => 'cursor-w',
         'black_cursor'       => 'cursor-b',
     );
 
-    $tools   = array_filter($tools, 'wmacs_get_option', ARRAY_FILTER_USE_KEY);
-    $options = wmacs_get_options();
+    $tools     = array_filter($tools, 'wmacs_get_option', ARRAY_FILTER_USE_KEY);
+    $options   = wmacs_get_options();
+    $statement = wmacs_get_statement_url();
 
     ?>
     <div id="wemake-plg-acs-frontend" class="<?php echo esc_attr(implode(' ', $classes)); ?>" lang="<?php echo esc_attr($lang); ?>" dir="<?php echo esc_attr($dir); ?>">
@@ -216,6 +222,13 @@ function wmacs_frontend() {
                 <?php echo wmacs_icon('clear'); ?>
                 <span class="wm-plg-acs-label"><?php esc_html_e('Reset', 'wemake-acs'); ?></span>
             </button>
+
+            <?php if ($statement) { ?>
+                <a href="<?php echo esc_url($statement); ?>" class="wm-plg-acs-statement">
+                    <?php echo wmacs_icon('statement'); ?>
+                    <span class="wm-plg-acs-label"><?php esc_html_e('Accessibility statement', 'wemake-acs'); ?></span>
+                </a>
+            <?php } ?>
 
             <div class="wm-plg-acs-wemake-powered-wrapper" dir="ltr">
                 <a href="https://www.wemake.co.il/" target="_blank" rel="noopener" class="wm-plg-acs-powered">

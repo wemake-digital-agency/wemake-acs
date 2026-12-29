@@ -100,7 +100,7 @@
 /* Panel */
 
 #wemake-plg-acs-frontend .wm-plg-acs-overlay {
-    --wmacs-top: max(12px, min(150px, 100vh - 530px));
+    --wmacs-top: max(12px, min(150px, 100vh - 640px));
     position: fixed !important;
     top: var(--wmacs-top) !important;
     left: 12px !important;
@@ -300,6 +300,35 @@
     height: 20px !important;
 }
 
+/* Accessibility statement */
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 32px !important;
+    margin-top: 10px !important;
+    border-radius: 8px !important;
+    color: var(--wmacs-accent) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement .wm-plg-acs-label {
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement:hover .wm-plg-acs-label {
+    text-decoration-thickness: 2px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement .wm-plg-acs-icon {
+    width: 20px !important;
+    height: 20px !important;
+}
+
 /* Powered by WeMake */
 
 #wemake-plg-acs-frontend .wm-plg-acs-wemake-powered-wrapper {
@@ -353,7 +382,7 @@
     }
 
     #wemake-plg-acs-frontend.-pos-pc-mid .wm-plg-acs-overlay {
-        --wmacs-top: max(12px, 50vh - 260px);
+        --wmacs-top: max(12px, 50vh - 310px);
     }
 
     #wemake-plg-acs-frontend.-pos-pc-bot .wm-plg-acs-overlay {
@@ -392,6 +421,16 @@
         max-height: calc(100vh - 16px) !important;
         max-height: calc(100dvh - 16px) !important;
         transform: translateY(24px) !important;
+    }
+}
+
+/* Long words of the tool names stay whole on the narrowest screens */
+
+@media (max-width: 360px) {
+    #wemake-plg-acs-frontend .wm-plg-acs-link-item {
+        gap: 7px !important;
+        padding: 8px 6px !important;
+        font-size: 13px !important;
     }
 }
 
@@ -542,6 +581,53 @@ html.wm-plg-acs-fonts body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-front
 
 html.wm-plg-acs-fonts body :is(p, li):not(#wemake-plg-acs-frontend *) {
     line-height: 1.7 !important;
+}
+
+/* Text spacing: the values of WCAG 1.4.12. Line height only where text runs: menus use it for their own height */
+
+html.wm-plg-acs-spacing body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *, svg *, i, [class*="icon"], [class*="Icon"], [class*="fa-"], [class*="glyph"], [data-icon]) {
+    letter-spacing: .12em !important;
+    word-spacing: .16em !important;
+}
+
+html.wm-plg-acs-spacing body :is(p, li, dd, dt, td, th, blockquote, figcaption):not(#wemake-plg-acs-frontend *, nav *, header *) {
+    line-height: 1.9 !important;
+}
+
+html.wm-plg-acs-spacing body :is(h1, h2, h3, h4, h5, h6):not(#wemake-plg-acs-frontend *) {
+    line-height: 1.5 !important;
+}
+
+html.wm-plg-acs-spacing body p:not(:last-child, #wemake-plg-acs-frontend *) {
+    margin-bottom: min(2em, 40px) !important;
+}
+
+/* Arabic letters are joined: space between them breaks words */
+
+html:is(.wm-plg-acs-spacing, .wm-plg-acs-fonts) body *:is(:lang(ar), :lang(fa), :lang(ur)):not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *) {
+    letter-spacing: normal !important;
+}
+
+/* Stop animations: an animation jumps to its end, so content that fades in is not left invisible.
+   Not 0s: carousels wait for the end of a transition. Videos and carousels are stopped by the script */
+
+html.wm-plg-acs-motion,
+html.wm-plg-acs-motion body,
+html.wm-plg-acs-motion body *:not(#wemake-plg-acs-frontend *),
+html.wm-plg-acs-motion body *:not(#wemake-plg-acs-frontend *)::before,
+html.wm-plg-acs-motion body *:not(#wemake-plg-acs-frontend *)::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+/* The ticker line some themes have: a script moves it with an inline margin */
+
+html.wm-plg-acs-motion .md-marquee > div {
+    margin-left: 0 !important;
 }
 
 /* Cursors */
