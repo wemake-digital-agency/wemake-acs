@@ -449,7 +449,8 @@ html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body *:not(#wemake-plg
 }
 
 /* Boxes with content get a plain background; empty ones (pictures, overlays, dots) stay as they are.
-   data-wmacs-blank is set by the script: a box that holds only spaces is not :empty in CSS */
+   data-wmacs-blank is set by the script: a box that holds only spaces is not :empty in CSS, and
+   neither is a layer without text over a picture */
 
 html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(div, section, article, aside, header, footer, main, nav, form, fieldset, dialog, details, summary, ul, ol, dl, table, tr, td, th, figcaption, blockquote, pre):not(:empty, [data-wmacs-blank], #wemake-plg-acs-frontend, #wemake-plg-acs-frontend *) {
     background: var(--wmacs-m-bg) !important;
@@ -480,7 +481,7 @@ html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-plain
 
 /* A thin outline keeps dark logos and icons visible on black, and white ones on white */
 
-html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(img, svg):not(#wemake-plg-acs-frontend *) {
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(img, svg, a > i[data-wmacs-blank], button > i[data-wmacs-blank]):not(#wemake-plg-acs-frontend *) {
     filter: drop-shadow(0 0 1px var(--wmacs-m-text)) drop-shadow(0 0 1px var(--wmacs-m-text)) !important;
 }
 

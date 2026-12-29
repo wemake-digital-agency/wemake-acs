@@ -109,7 +109,8 @@
         if (!GROUPS[0].some(isOn)) return;
 
         document.body.querySelectorAll("div, span, a, i, li, button, section, figure").forEach(function (el) {
-            if (!el.firstElementChild && !el.textContent.trim()) {
+            // A box without text that lies over a picture (a banner link) would hide the picture
+            if (!el.textContent.trim() && (!el.firstElementChild || getComputedStyle(el).position === "absolute")) {
                 el.setAttribute("data-wmacs-blank", "");
             } else if (el.hasAttribute("data-wmacs-blank")) {
                 el.removeAttribute("data-wmacs-blank");
