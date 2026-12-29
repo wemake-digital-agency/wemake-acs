@@ -22,10 +22,12 @@ No build step, no libraries: edit the files directly.
 - `inc/functions.php` - the list of settings with defaults (`wmacs_get_options()`), stored as options `wmacs_<key>`; what
   runs once after an update (`wmacs_after_update()`: clears page caches).
 - `inc/frontend.php` - the button and the panel, the SVG icons, custom colors as CSS variables (`--wmacs-*`).
-- `assets/js/wemake-acs.js` - the panel and the tools. The choice is kept in the visitor's localStorage (`wmacs`); every
-  tool is a class `wm-plg-acs-<action>` on `<html>` and `<body>`. Enlarged elements keep their original inline sizes in
+- `assets/js/widget.js` - the panel and the tools. The choice is kept in the visitor's localStorage (`wmacs`); every
+  tool is a class `wm-plg-acs-<action>` on `<html>`. Enlarged elements keep their original inline sizes in
   `data-wmacs-size`; `data-wmacs-blank`, `-plain` and `-bar` mark what the contrast modes must treat in a special way.
-- `assets/css/wemake-acs.css` - first the widget (with `!important`, so themes can't break it), then the display modes.
+- `assets/css/widget.css` - first the widget (with `!important`, so themes can't break it), then the display modes.
+- `assets/css/wemake-acs.css`, `assets/js/wemake-acs.js` - almost empty, the names from before 1.64. Keep them: some themes
+  link the old style by hand, and pages cached before the update ask for both.
 - `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
 - `languages/` - Hebrew (`he_IL`), Russian (`ru_RU`) and Arabic (`ar`), `.po` and `.mo`. Another locale of the same
   language uses the same file (`wmacs_get_translation()`), other languages show English texts. A new text goes into all

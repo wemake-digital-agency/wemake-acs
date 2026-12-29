@@ -9,8 +9,11 @@ if (get_option('wmacs_l')) return false;
 
 add_action('wp_enqueue_scripts', function () {
 
-    wp_enqueue_style('wmacs-style', WMACS_URI . '/assets/css/wemake-acs.css', array(), WMACS_PLUGIN_VERSION, 'all');
-    wp_enqueue_script('wmacs-js', WMACS_URI . '/assets/js/wemake-acs.js', array(), WMACS_PLUGIN_VERSION, true);
+    // New names since 1.64: an old copy in a browser or a cache can't get to the new HTML, and a theme that replaces
+    // the old style with its own <link> doesn't break the widget
+
+    wp_enqueue_style('wmacs-widget', WMACS_URI . '/assets/css/widget.css', array(), WMACS_PLUGIN_VERSION, 'all');
+    wp_enqueue_script('wmacs-widget', WMACS_URI . '/assets/js/widget.js', array(), WMACS_PLUGIN_VERSION, true);
 
     // The plugin itself doesn't use jQuery: see wmacs_after_update()
 
@@ -82,25 +85,35 @@ add_action('wp_head', function () {
 }, 1);
 
 
-// Optimization plugins: run the script at once (a delayed one doesn't react to the first click) and keep
-// the styles of the display modes, which are not on the page until a visitor turns them on
+// WP Rocket: run the script at once (a delayed one doesn't react to the first click). "Remove unused CSS" leaves the
+// whole file and the colors on the page: the display modes are not there until a visitor turns them on, and Rocket
+// keeps the used styles of every page in its database, also after an update of this plugin
 
 add_filter('rocket_delay_js_exclusions', function ($excluded) {
 
     $excluded   = (array) $excluded;
-    $excluded[] = '/assets/js/wemake-acs.js';
+    $excluded[] = wp_make_link_relative(WMACS_URI) . '/assets/js/widget.js';
     $excluded[] = 'wmacs-early';
 
     return $excluded;
 
 });
 
-add_filter('rocket_rucss_safelist', function ($safelist) {
+add_filter('rocket_rucss_external_exclusions', function ($excluded) {
 
-    $safelist   = (array) $safelist;
-    $safelist[] = wp_make_link_relative(WMACS_URI) . '/assets/css/wemake-acs.css';
+    $excluded   = (array) $excluded;
+    $excluded[] = wp_make_link_relative(WMACS_URI) . '/assets/css/widget.css';
 
-    return $safelist;
+    return $excluded;
+
+});
+
+add_filter('rocket_rucss_inline_atts_exclusions', function ($excluded) {
+
+    $excluded   = (array) $excluded;
+    $excluded[] = 'wmacs-colors';
+
+    return $excluded;
 
 });
 

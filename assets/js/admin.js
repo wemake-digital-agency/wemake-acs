@@ -8,7 +8,7 @@
 
     var note = card.querySelector(".wmacs-contrast"),
         // Text needs 4.5:1 (WCAG 1.4.3). The color of the button is also behind the names of the tools that are on,
-        // there it is 18% darker (--wmacs-fill in wemake-acs.css)
+        // there it is 18% darker (--wmacs-fill in widget.css)
         pairs = [["icon_color", "button_color", 4.5, 0.82], ["text_color", "popup_color", 4.5, 1], ["link_color", "popup_color", 4.5, 1]];
 
     function field(name) {
