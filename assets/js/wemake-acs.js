@@ -4,6 +4,7 @@
 
     var PREFIX = "wm-plg-acs-",
         STORE = "wmacs",
+        SIZE = "data-wmacs-size",
         STEP = 20,
         MAX = 200,
         // Only one mode of a group can be on
@@ -14,11 +15,10 @@
     var html = document.documentElement,
         root, opener, panel,
         state = {on: [], zoom: 100},
-        fonts = [],
         held = [],
         userVideos = [],
         lastUserAction = 0,
-        motionTimer;
+        motionTimer, videoTimer;
 
     // ---------- Saved choice ----------
 
@@ -60,28 +60,30 @@
         return false;
     }
 
-    function restoreFonts() {
-        fonts.forEach(function (item) {
-            item.el.style.setProperty("font-size", item.size, item.sizePriority);
-            item.el.style.setProperty("line-height", item.line, item.linePriority);
-            if (!item.el.getAttribute("style")) item.el.removeAttribute("style");
-        });
-        fonts = [];
+    // The original inline sizes are kept on the element: carousels copy their slides, and a copy has to know
+    // that its text is already enlarged
+    function restoreSize(el) {
+        var was = el.getAttribute(SIZE).split("|");
+
+        el.style.setProperty("font-size", was[0], was[1]);
+        el.style.setProperty("line-height", was[2], was[3]);
+        el.removeAttribute(SIZE);
+        if (!el.getAttribute("style")) el.removeAttribute("style");
     }
 
     // Every element with its own text is measured at the original size first and enlarged after that,
     // so sizes set in em are not enlarged twice. Without transitions: a theme that changes sizes smoothly would
     // give a size from the middle of the change, and the text would grow with every click, also on "minus"
     function zoom() {
-        var changed = fonts;
+        var changed = Array.prototype.slice.call(document.querySelectorAll("[" + SIZE + "]"));
 
         html.classList.add("wmacs-measure");
-        restoreFonts();
-        if (state.zoom > 100) enlarge();
+        changed.forEach(restoreSize);
+        if (state.zoom > 100) changed = changed.concat(enlarge());
 
         // Reading a size applies it before transitions are back, also in parts of the page that are not drawn yet
-        changed.concat(fonts).forEach(function (item) {
-            item.applied = getComputedStyle(item.el).fontSize;
+        changed.forEach(function (el) {
+            return getComputedStyle(el).fontSize;
         });
 
         html.classList.remove("wmacs-measure");
@@ -89,35 +91,58 @@
 
     function enlarge() {
         var scale = state.zoom / 100,
-            all = document.body.querySelectorAll("*:not(script):not(style):not(noscript)"),
-            i, el, css, size, line;
+            found = [];
 
-        for (i = 0; i < all.length; i++) {
-            el = all[i];
+        document.body.querySelectorAll("*:not(script):not(style):not(noscript)").forEach(function (el) {
+            if (root.contains(el) || el.closest("svg") || !(ownText(el) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
 
-            if (root.contains(el) || el.closest("svg") || !(ownText(el) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) continue;
+            var css = getComputedStyle(el),
+                size = parseFloat(css.fontSize),
+                line = parseFloat(css.lineHeight);
 
-            css = getComputedStyle(el);
-            size = parseFloat(css.fontSize);
-            line = parseFloat(css.lineHeight);
+            if (size) found.push({el: el, size: size * scale, line: line ? line / size : 0});
+        });
 
-            if (!size) continue;
+        return found.map(function (item) {
+            var style = item.el.style;
 
-            fonts.push({
-                el: el,
-                newSize: size * scale,
-                newLine: line ? line / size : 0,
-                size: el.style.getPropertyValue("font-size"),
-                sizePriority: el.style.getPropertyPriority("font-size"),
-                line: el.style.getPropertyValue("line-height"),
-                linePriority: el.style.getPropertyPriority("line-height")
-            });
+            item.el.setAttribute(SIZE, ["font-size", "line-height"].map(function (name) {
+                return style.getPropertyValue(name) + "|" + style.getPropertyPriority(name);
+            }).join("|"));
+
+            style.setProperty("font-size", item.size.toFixed(2) + "px", "important");
+            if (item.line) style.setProperty("line-height", item.line.toFixed(3), "important");
+
+            return item.el;
+        });
+    }
+
+    // Text that the page adds later (a mini cart, "load more", a popup) gets the same size and colors.
+    // Short texts are skipped: a countdown changes every second
+    function watchContent() {
+        var timer, last = 0;
+
+        if (!window.MutationObserver) return;
+
+        function isNew(node) {
+            if (node.nodeType !== 1 || root.contains(node)) return false;
+            if (state.zoom === 100 && (node.hasAttribute(SIZE) || node.querySelector("[" + SIZE + "]"))) return true;
+
+            return (state.zoom > 100 || GROUPS[0].some(isOn)) && (node.textContent.trim().length > 20 || !!node.querySelector("img"));
         }
 
-        fonts.forEach(function (item) {
-            item.el.style.setProperty("font-size", item.newSize.toFixed(2) + "px", "important");
-            if (item.newLine) item.el.style.setProperty("line-height", item.newLine.toFixed(3), "important");
-        });
+        new MutationObserver(function (records) {
+            if (timer || !records.some(function (record) {
+                return Array.prototype.some.call(record.addedNodes, isNew);
+            })) return;
+
+            timer = window.setTimeout(function () {
+                timer = 0;
+                last = Date.now();
+                markBlank();
+                zoom();
+            }, state.zoom > 100 && Date.now() - last < 3000 ? 3000 : 400);
+        }).observe(document.body, {childList: true, subtree: true});
     }
 
     // ---------- Stop animations: CSS animations are stopped by the styles, the rest here ----------
@@ -208,7 +233,9 @@
             if (Date.now() - lastUserAction < 1000) {
                 if (userVideos.indexOf(e.target) < 0) userVideos.push(e.target);
             } else if (isOn("motion")) {
-                stopMotion();
+                // Not at once: a theme can start its video again after every pause
+                window.clearTimeout(videoTimer);
+                videoTimer = window.setTimeout(stopMotion, 300);
             }
         }, true);
     }
@@ -449,6 +476,7 @@
         load();
         bind();
         watchVideos();
+        watchContent();
         showModes();
         showZoom();
         motion();

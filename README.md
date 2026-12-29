@@ -23,7 +23,8 @@ No build step, no libraries: edit the files directly.
   runs once after an update (`wmacs_after_update()`: clears page caches).
 - `inc/frontend.php` - the button and the panel, the SVG icons, custom colors as CSS variables (`--wmacs-*`).
 - `assets/js/wemake-acs.js` - the panel and the tools. The choice is kept in the visitor's localStorage (`wmacs`); every
-  tool is a class `wm-plg-acs-<action>` on `<html>` and `<body>`.
+  tool is a class `wm-plg-acs-<action>` on `<html>` and `<body>`. Enlarged elements keep their original inline sizes in
+  `data-wmacs-size`; `data-wmacs-blank`, `-plain` and `-bar` mark what the contrast modes must treat in a special way.
 - `assets/css/wemake-acs.css` - first the widget (with `!important`, so themes can't break it), then the display modes.
 - `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
 - `languages/` - Hebrew (`he_IL`), Russian (`ru_RU`) and Arabic (`ar`), `.po` and `.mo`. Another locale of the same

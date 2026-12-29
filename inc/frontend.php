@@ -144,7 +144,7 @@ function wmacs_frontend() {
 
     // Without a translation the panel is in English, also on a page in another language
 
-    $translated = is_textdomain_loaded(WMACS_PLUGIN_SLUG);
+    $translated = wmacs_get_translation(get_locale()) !== '';
     $lang       = $translated ? str_replace('_', '-', get_locale()) : 'en';
     $dir        = preg_match('/^(he|iw|ar)\b/i', $lang) ? 'rtl' : 'ltr';
 

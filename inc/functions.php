@@ -4,14 +4,21 @@ if (!defined('WMACS_ABSPATH')) exit;
 
 /**
  * Loads the translation for the language of the current screen: the admin's language in wp-admin,
- * the site language on the front end.
+ * the site language on the front end. The widget calls it again, because a multilingual plugin
+ * can choose the language of the page later than "init".
  */
 function wmacs_load_textdomain() {
 
-    if (is_textdomain_loaded(WMACS_PLUGIN_SLUG)) return;
+    static $loaded = null;
 
     $locale = is_admin() && function_exists('get_user_locale') ? get_user_locale() : get_locale();
+
+    if ($loaded === $locale) return;
+
+    $loaded = $locale;
     $file   = wmacs_get_translation($locale);
+
+    unload_textdomain(WMACS_PLUGIN_SLUG);
 
     if ($file) load_textdomain(WMACS_PLUGIN_SLUG, $file);
 
