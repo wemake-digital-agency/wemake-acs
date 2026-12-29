@@ -5,7 +5,7 @@ Wemake Accessibility - free WordPress accessibility plugin by Wemake.
 - **Requires:** PHP 5.6.40+ (checked by the plugin).
 - The repository is **always public**: the download link below and the updates of copies 1.61-1.62.1 read its releases.
 
-This README is the living reference: download link, how updates work, releases. Source of truth is the code; update
+This README is the living reference: how the plugin is built, download link, how updates work, releases. Source of truth is the code; update
 this file in the same change.
 
 ## Docs
@@ -14,6 +14,21 @@ this file in the same change.
 - [docs/DECISIONS.md](docs/DECISIONS.md) - decisions and who made them, newest on top.
 - [docs/CHANGELOG.md](docs/CHANGELOG.md) - releases and changes with Verify and Rollback, newest on top.
 - [CLAUDE.md](CLAUDE.md) - rules for Claude in this repository.
+
+## How the plugin is built
+
+No build step, no libraries: edit the files directly.
+
+- `inc/functions.php` - the list of settings with defaults (`wmacs_get_options()`), stored as options `wmacs_<key>`; what
+  runs once after an update (`wmacs_after_update()`: clears page caches).
+- `inc/frontend.php` - the button and the panel, the SVG icons, custom colors as CSS variables (`--wmacs-*`).
+- `assets/js/wemake-acs.js` - the panel and the tools. The choice is kept in the visitor's localStorage (`wmacs`); every
+  tool is a class `wm-plg-acs-<action>` on `<html>` and `<body>`.
+- `assets/css/wemake-acs.css` - first the widget (with `!important`, so themes can't break it), then the display modes.
+- `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
+- `languages/he_IL.po` and `.mo` - Hebrew. Other languages show English texts. After a change in the `.po` compile the `.mo`.
+
+A theme may move the button: `#wemake-plg-acs-frontend { top: 200px }`.
 
 ## Download link (for users)
 

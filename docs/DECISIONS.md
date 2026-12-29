@@ -2,6 +2,16 @@
 
 Newest on top. Never delete an entry; mark replaced ones `Status: superseded by <date> <title>`.
 
+## 2026-12-29 - The plugin is fully our own product
+
+Decided by: Lev and Vitalii (call of 2026-12-29); the new design - Vitalii
+Context: The repository held third-party parts (jQuery, the Spectrum color picker, the Ploni font, icon fonts), and the widget itself did not work from the keyboard.
+Decision: Widget, script, icons, cursors and settings page are written by us, without third-party libraries or fonts. The "Powered by" link to www.wemake.co.il stays, without `nofollow`: backlinks are the reason the plugin exists. The license stays GPL2.
+Why: One product we own and can change, that passes the accessibility checks it is sold for.
+Affects: Don't add libraries or fonts to the plugin. Themes can still move the widget (`#wemake-plg-acs-frontend`), but not restyle its inside. Proactive updates only on our own clients' sites and only where nothing breaks; the list is not kept in this public repository.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-11-25 - Updates through the Wemake update server, old copies included
 
 Decided by: Vitalii

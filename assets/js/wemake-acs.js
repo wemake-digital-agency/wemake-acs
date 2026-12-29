@@ -1,405 +1,325 @@
-jQuery(function ($) {
-    // ACS functions
-    $(document).on("click", ".wm-plg-acs-button", function () {
-        $("#wemake-plg-acs-frontend").toggleClass("active");
-    });
+/* Wemake Accessibility - front end. No libraries. */
+(function () {
+    "use strict";
 
-    $(document).on("click", ".wm-i-v1.icon-vector1", function () {
+    var PREFIX = "wm-plg-acs-",
+        STORE = "wmacs",
+        STEP = 20,
+        MAX = 200,
+        // Only one mode of a group can be on
+        GROUPS = [["contrast", "contrast-negative", "contrast-light"], ["cursor-w", "cursor-b"]];
 
-        $("#wemake-plg-acs-frontend").removeClass("active");
+    var html = document.documentElement,
+        root, opener, panel,
+        state = {on: [], zoom: 100},
+        fonts = [];
 
-    });
+    // ---------- Saved choice ----------
 
-    $(document).on("click", function (e) {
+    function load() {
+        try {
+            var saved = JSON.parse(localStorage.getItem(STORE) || "{}");
 
-
-        let acsMenu = $("#wemake-plg-acs-frontend"),
-
-            callPp = $(".call-popup");
-
-
-        if (e.target != acsMenu[0] && !acsMenu.has(e.target).length) {
-
-            acsMenu.removeClass("active");
-
-        }
-
-
-        if (e.target != callPp[0] && !callPp.has(e.target).length) {
-
-            callPp.removeClass("active");
-
-        }
-
-
-    });
-
-    $.fn.removeAcsClass = function (pattern) {
-
-
-        let el = $(this),
-
-            items = [],
-
-            re = new RegExp(pattern);
-
-
-        $.each(el.attr("class").split(/\s+/), function (index, item) {
-
-            if (re.test(item)) {
-
-                items.push(item);
-
+            if (Array.isArray(saved.on)) {
+                state.on = saved.on.filter(function (action) {
+                    return !!root.querySelector(".wm-plg-acs-link-item[data-action='" + String(action).replace(/[^a-z-]/g, "") + "']");
+                });
             }
 
-        });
-
-
-        el.removeClass(items.join(" "));
-
-
-        $(window).trigger("resize");
-
-
-        return el;
-
-
-    };
-
-    let acsAction,
-        body = $("body"),
-        zoomStepX = 1,
-        maxScaleSize = 1.8,
-        minScaleSize = 1,
-        zoomStep = 1.1,
-        zoomElements = $(
-            "body, h1, h2, h3, h4, h5, h6, p, li, a, span,label, ol, strong, b, i, del, ins, sup, sub, small, mark"
-        ).not("#wemake-plg-acs-frontend *");
-
-        // zoomElements = $("body,h1,h2,h3,h4,h5:not('.wm-plg-acs-title'),h6:not('.acs-title'),p:not('.wm-plg-acs-wemake-powered-wrapper'),li:not('.wm-plg-acs-item'),a:not('.wm-plg-acs-link-item'):not(.wm-plg-acs-powered):not(.wm-poweredby-logo),span,div.icon-item_text,.fr-text"),
-
-
-
-    function zoomIn() {
-        if (zoomStepX >= minScaleSize && zoomStepX < maxScaleSize) {
-
-            zoomStepX = zoomStepX === 1 ? zoomStep : zoomStepX * zoomStep;
-
-            body.addClass("wm-plg-acs-" + acsAction);
-
-            setZoomInSizeToElements(zoomStep);
+            if (saved.zoom > 100 && saved.zoom <= MAX && root.querySelector("[data-action='zoomIn'], [data-action='zoomOut']")) {
+                state.zoom = Math.round(saved.zoom / STEP) * STEP;
+            }
+        } catch (e) {
+            // The storage is blocked: the choice lasts until the page is closed
         }
     }
 
-    function setZoomInSizeToElements(zoomStep) {
-        zoomElements.each(function () {
-            let fontSizeVal = $(this).css("fontSize").slice(0, -2),
-                fontSizeValCalc = fontSizeVal * zoomStep;
-
-            if (fontSizeValCalc) $(this).css("fontSize", fontSizeValCalc + "px");
-        });
-    }
-
-    function zoomOut() {
-        if (zoomStepX > minScaleSize) {
-            zoomStepX = zoomStepX === 1 ? 1 / zoomStep : zoomStepX / zoomStep;
-
-            body.removeAcsClass(/wm-plg-acs-zoom/);
-
-            if (zoomStepX >= minScaleSize && zoomStepX <= minScaleSize) {
-                zoomReset();
+    function save() {
+        try {
+            if (state.on.length || state.zoom > 100) {
+                localStorage.setItem(STORE, JSON.stringify(state));
             } else {
-                setZoomOutSizeToElements(zoomStep);
+                localStorage.removeItem(STORE);
             }
+        } catch (e) {
         }
     }
 
-    function setZoomOutSizeToElements(zoomStep) {
-        zoomElements.each(function () {
+    // ---------- Text size ----------
 
-            let fontSizeVal = $(this).css("fontSize").slice(0, -2),
-                fontSizeValCalc = Math.floor(fontSizeVal / zoomStep);
+    function ownText(el) {
+        for (var node = el.firstChild; node; node = node.nextSibling) {
+            if (node.nodeType === 3 && node.nodeValue.trim()) return true;
+        }
+        return false;
+    }
 
-            if (fontSizeValCalc) {
-                $(this).css("fontSize", fontSizeValCalc + "px");
-            }
+    function restoreFonts() {
+        fonts.forEach(function (item) {
+            item.el.style.setProperty("font-size", item.size, item.sizePriority);
+            item.el.style.setProperty("line-height", item.line, item.linePriority);
+            if (!item.el.getAttribute("style")) item.el.removeAttribute("style");
+        });
+        fonts = [];
+    }
 
+    // Every element with its own text is measured at the original size first and enlarged after that,
+    // so sizes set in em are not enlarged twice
+    function zoom() {
+        restoreFonts();
+
+        if (state.zoom === 100) return;
+
+        var scale = state.zoom / 100,
+            all = document.body.querySelectorAll("*:not(script):not(style):not(noscript)"),
+            i, el, css, size, line;
+
+        for (i = 0; i < all.length; i++) {
+            el = all[i];
+
+            if (root.contains(el) || el.closest("svg") || !(ownText(el) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) continue;
+
+            css = getComputedStyle(el);
+            size = parseFloat(css.fontSize);
+            line = parseFloat(css.lineHeight);
+
+            if (!size) continue;
+
+            fonts.push({
+                el: el,
+                newSize: size * scale,
+                newLine: line ? line / size : 0,
+                size: el.style.getPropertyValue("font-size"),
+                sizePriority: el.style.getPropertyPriority("font-size"),
+                line: el.style.getPropertyValue("line-height"),
+                linePriority: el.style.getPropertyPriority("line-height")
+            });
+        }
+
+        fonts.forEach(function (item) {
+            item.el.style.setProperty("font-size", item.newSize.toFixed(2) + "px", "important");
+            if (item.newLine) item.el.style.setProperty("line-height", item.newLine.toFixed(3), "important");
         });
     }
 
-    function zoomReset() {
-        removeFontSizeInlineFromElements(zoomElements);
+    // ---------- Applying the choice ----------
 
-        if (typeof (sessionStorage) !== "undefined") {
+    // Boxes without content: pictures and overlays that must not get the plain background of a contrast mode
+    function markBlank() {
+        if (!GROUPS[0].some(isOn)) return;
 
-            sessionStorage.removeItem("acs_body_class");
-
-            sessionStorage.removeItem("acs_zoom_step_fz");
-
-            zoomStepX = minScaleSize;
-        }
-    }
-
-    function removeFontSizeInlineFromElements(elements) {
-        elements.each(function () {
-            let style = $(this).attr('style');
-            if (style && style.includes('font-size')) {
-                let newStyle = style.replace(/font-size:\s*[^;]+;/, '');
-                $(this).attr('style', newStyle);
+        document.body.querySelectorAll("div, span, a, i, li, button, section, figure").forEach(function (el) {
+            if (!el.firstElementChild && !el.textContent.trim()) {
+                el.setAttribute("data-wmacs-blank", "");
+            } else if (el.hasAttribute("data-wmacs-blank")) {
+                el.removeAttribute("data-wmacs-blank");
             }
+        });
+
+        // Links and buttons whose background is drawn by ::before or ::after: only wide ones, a small one is an icon
+        document.body.querySelectorAll("a, button, [role='button']").forEach(function (el) {
+            if (root.contains(el) || el.hasAttribute("data-wmacs-plain") || !el.textContent.trim()) return;
+
+            var plain = ["before", "after"].filter(function (name) {
+                var css = getComputedStyle(el, "::" + name);
+
+                return css.position === "absolute" && el.offsetWidth &&
+                    parseFloat(css.width) > el.offsetWidth * 0.6 && parseFloat(css.height) > el.offsetHeight * 0.6;
+            });
+
+            if (plain.length) el.setAttribute("data-wmacs-plain", plain.join(" "));
         });
     }
 
-    $(document).on("click", ".wm-plg-acs-link-item", function (e) {
-
-        e.preventDefault();
-
-        acsAction = $(this).data("action");
-
-        switch (acsAction) {
-
-            case "clear":
-
-                zoomReset();
-
-                body.removeAcsClass(/wm-plg-acs-/);
-
-                body.removeClass("wm-plg-acs-zoom");
-
-                $(".wm-plg-acs-link-item").removeClass("active");
-
-                break;
-
-            case "zoomIn":
-
-                zoomIn();
-
-                body.addClass("wm-plg-acs-zoom wm-plg-acs-zoomIn");
-
-                body.removeClass("wm-plg-acs-zoomOut");
-
-                $(this).addClass("active");
-
-                $(".wm-plg-acs-link-item[data-action='zoomOut']").removeClass("active");
-
-                break;
-
-            case "zoomOut":
-
-                zoomOut();
-
-                body.addClass("wm-plg-acs-zoom wm-plg-acs-zoomOut");
-
-                body.removeClass("wm-plg-acs-zoomIn");
-
-                $(this).addClass("active");
-
-                $(".wm-plg-acs-link-item[data-action='zoomIn']").removeClass("active");
-
-                break;
-
-            case "contrast":
-
-            case "contrast-negative":
-
-            case "contrast-light":
-
-                if (acsAction !== "contrast") {
-
-                    body.removeClass("wm-plg-acs-contrast");
-
-                    $(".wm-plg-acs-link-item[data-action='contrast']").removeClass("active");
-
-                }
-
-                if (acsAction !== "contrast-negative") {
-
-                    body.removeClass("wm-plg-acs-contrast-negative");
-
-                    $(".wm-plg-acs-link-item[data-action='contrast-negative']").removeClass("active");
-
-                }
-
-                if (acsAction !== "contrast-light") {
-
-                    body.removeClass("wm-plg-acs-contrast-light");
-
-                    $(".wm-plg-acs-link-item[data-action='contrast-light']").removeClass("active");
-
-                }
-
-                if (acsAction === "contrast-light") {
-                    setClassContrastLightVideoTags();
-                } else {
-                    $('video').removeClass('acs-contrast-light-video');
-                }
-
-                body.toggleClass("wm-plg-acs-" + acsAction);
-
-                break;
-
-            case "cursor-w":
-
-                body.removeClass("wm-plg-acs-cursor-b");
-
-                body.toggleClass("wm-plg-acs-cursor-w");
-
-                $(".wm-plg-acs-link-item[data-action='cursor-b']").removeClass("active");
-
-                break;
-
-            case "cursor-b":
-
-                body.removeClass("wm-plg-acs-cursor-w");
-
-                body.toggleClass("wm-plg-acs-cursor-b");
-
-                $(".wm-plg-acs-link-item[data-action='cursor-w']").removeClass("active");
-
-                break;
-
-            default:
-
-                // Add class to the body tag
-
-                body.toggleClass("wm-plg-acs-" + acsAction);
-
-        }
-
-
-        if (acsAction !== "clear" && acsAction !== "zoomIn" && acsAction !== "zoomOut") {
-
-            $(this).toggleClass("active");
-
-        }
-
-        // Save changes to session storage
-
-        if (acsAction !== "clear" && typeof (sessionStorage) !== "undefined") {
-
-
-            let body_class = body.attr("class"),
-
-                acs_body_class = [],
-
-                zoom = false;
-
-
-            if (body_class.length) {
-
-                body_class = body_class.split(" ");
-
-                for (let ii = 0; ii < body_class.length; ii++) {
-
-                    if (body_class[ii].search("acs") >= 0) {
-
-                        acs_body_class.push(body_class[ii]);
-
-                    }
-
-                    if (body_class[ii] === "wm-plg-acs-zoom") {
-
-                        zoom = true;
-
-                    }
-
-                }
-
-            }
-
-
-            sessionStorage.setItem("acs_body_class", acs_body_class.join(" "));
-
-
-            if (zoom) {
-                sessionStorage.setItem("acs_zoom_step_fz", zoomStepX);
-                // sessionStorage.setItem("acs_zoom_fz", body.css("font-size"));
-            }
-
-        }
-
-
+    function isOn(action) {
+        return state.on.indexOf(action) >= 0;
+    }
+
+    // The classes are also on <body>, where they were before version 1.64: a theme may have styles for them
+    function showModes() {
+        markBlank();
+
+        root.querySelectorAll(".wm-plg-acs-link-item").forEach(function (button) {
+            var action = button.getAttribute("data-action"),
+                on = isOn(action);
+
+            button.setAttribute("aria-pressed", on ? "true" : "false");
+            html.classList.toggle(PREFIX + action, on);
+            document.body.classList.toggle(PREFIX + action, on);
+        });
+    }
+
+    function showZoom() {
+        var value = root.querySelector(".wm-plg-acs-zoom-value"),
+            less = root.querySelector("[data-action='zoomOut']"),
+            more = root.querySelector("[data-action='zoomIn']");
+
+        if (value && value.textContent !== state.zoom + "%") value.textContent = state.zoom + "%";
+        if (less) less.setAttribute("aria-disabled", state.zoom <= 100 ? "true" : "false");
+        if (more) more.setAttribute("aria-disabled", state.zoom >= MAX ? "true" : "false");
+    }
+
+    // Carousels and other scripts of the page measure themselves again
+    function pageChanged() {
         window.setTimeout(function () {
+            window.dispatchEvent(new Event("resize"));
+        }, 300);
+    }
 
-            $(window).trigger("resize");
+    function run(action) {
+        if (action === "clear") {
+            state = {on: [], zoom: 100};
+            zoom();
+        } else if (action === "zoomIn" || action === "zoomOut") {
+            var size = Math.min(MAX, Math.max(100, state.zoom + (action === "zoomIn" ? STEP : -STEP)));
 
-        }, 500);
+            if (size === state.zoom) return;
 
+            state.zoom = size;
+            zoom();
+        } else if (isOn(action)) {
+            state.on.splice(state.on.indexOf(action), 1);
+        } else {
+            GROUPS.forEach(function (group) {
+                if (group.indexOf(action) < 0) return;
 
-    });
+                state.on = state.on.filter(function (other) {
+                    return group.indexOf(other) < 0;
+                });
+            });
 
-    // Restore changes from session storage
-    if (typeof (sessionStorage) !== "undefined") {
-
-        let acs_body_class = sessionStorage.getItem("acs_body_class"),
-            acs_zoom_step_fz = +sessionStorage.getItem("acs_zoom_step_fz");
-
-        if (acs_body_class !== null) {
-            body.addClass(acs_body_class);
-
-            acs_body_class = acs_body_class.split(" ");
-
-            for (let ii = 0; ii < acs_body_class.length; ii++) {
-                acs_body_class[ii] = acs_body_class[ii].replace(/wm-plg-acs-/, "");
-
-                const element = $(".wm-plg-acs-link-item[data-action='" + acs_body_class[ii] + "']");
-                if (element.length) element.addClass("active");
-            }
-
-            if (acs_body_class.includes('contrast-light')) {
-                setClassContrastLightVideoTags();
-            }
+            state.on.push(action);
         }
 
-        if (acs_zoom_step_fz) {
-            let initialFontSizes = [];
+        showModes();
+        showZoom();
+        save();
+        pageChanged();
+    }
 
-            zoomElements.each(function () {
-                initialFontSizes.push(parseFloat($(this).css("fontSize")));
-            });
+    // ---------- Panel ----------
 
-            zoomElements.each(function (index) {
-                let fontSizeValCalc = initialFontSizes[index] * acs_zoom_step_fz;
-                $(this).css("fontSize", fontSizeValCalc + "px");
-            });
+    function isOpen() {
+        return root.classList.contains("active");
+    }
 
-            zoomStepX = acs_zoom_step_fz;
+    function open() {
+        root.classList.add("active");
+        opener.setAttribute("aria-expanded", "true");
+        panel.focus({preventScroll: true});
+    }
+
+    function close(returnFocus) {
+        if (!isOpen()) return;
+
+        root.classList.remove("active");
+        opener.setAttribute("aria-expanded", "false");
+        if (returnFocus) opener.focus({preventScroll: true});
+    }
+
+    function bind() {
+        opener.addEventListener("click", function () {
+            if (isOpen()) {
+                close(true);
+            } else {
+                open();
+            }
+        });
+
+        root.querySelector(".wm-plg-acs-close").addEventListener("click", function () {
+            close(true);
+        });
+
+        panel.addEventListener("click", function (e) {
+            var button = e.target.closest("[data-action]");
+
+            if (button) run(button.getAttribute("data-action"));
+        });
+
+        root.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && isOpen()) {
+                e.stopPropagation();
+                close(true);
+            }
+        });
+
+        // Tab past the last control, or a click next to the panel, closes it
+        root.addEventListener("focusout", function (e) {
+            if (e.relatedTarget && !root.contains(e.relatedTarget)) close(false);
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!root.contains(e.target)) close(false);
+        });
+
+        // A new breakpoint of the theme has its own text sizes
+        var width = window.innerWidth,
+            timer;
+
+        window.addEventListener("resize", function () {
+            if (state.zoom === 100 || window.innerWidth === width) return;
+
+            width = window.innerWidth;
+            window.clearTimeout(timer);
+            timer = window.setTimeout(zoom, 250);
+        });
+    }
+
+    // ---------- Page ----------
+
+    // The visible focus frame is for people who use the keyboard
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") html.classList.add("wmacs-tab");
+    });
+
+    document.addEventListener("mousedown", function () {
+        html.classList.remove("wmacs-tab");
+    });
+
+    // Carousels: the copies of slides that Owl Carousel and bxSlider add for an endless loop repeat the
+    // same links, so only the original slides stay in the Tab order
+    function skipSlideCopies() {
+        document.querySelectorAll(".owl-item.cloned a, .bx-clone a").forEach(function (link) {
+            link.setAttribute("tabindex", "-1");
+        });
+    }
+
+    function start() {
+        root = document.getElementById("wemake-plg-acs-frontend");
+
+        skipSlideCopies();
+        window.addEventListener("load", skipSlideCopies);
+
+        if (!root) return;
+
+        opener = root.querySelector(".wm-plg-acs-button");
+        panel = root.querySelector(".wm-plg-acs-overlay");
+
+        // Page cached before the update: its HTML is for the previous version
+        if (!opener || !panel || !root.querySelector(".wm-plg-acs-close")) return;
+
+        // Modes set in <head> are checked again: a tool can be switched off in the settings since the last visit
+        Array.prototype.slice.call(html.classList).forEach(function (name) {
+            if (name.indexOf(PREFIX) === 0) html.classList.remove(name);
+        });
+
+        // The widget is hidden on this kind of device: no modes either, there would be no way to turn them off
+        if (getComputedStyle(root).display === "none") return;
+
+        load();
+        bind();
+        showModes();
+        showZoom();
+
+        if (state.zoom > 100) {
+            zoom();
+            pageChanged();
         }
     }
 
-    function setClassContrastLightVideoTags() {
-        const videos = $('video');
-        const screenWidth = $(window).width();
-
-        if (videos.length) {
-            videos.each(function () {
-                const video = $(this);
-                const videoWidth = video.outerWidth();
-                if (videoWidth === screenWidth) {
-                    $(this).addClass('acs-contrast-light-video');
-                }
-            })
-        }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+    } else {
+        start();
     }
-
-    // Tab button press
-    $(document).on("keydown", function (e) {
-        if (e.keyCode === 9) {
-            $("body").addClass("wmacs-tab");
-        }
-    });
-
-    $(document).on("mousedown", function () {
-        $("body").removeClass("wmacs-tab");
-    });
-
-    // FIX for carousels
-    $(".owl-carousel a,.bx-wrapper a").attr("tabindex", "-1");
-});
-
-
-function wmacs_ie_browser() {
-
-    return navigator.userAgent.indexOf("MSIE ") > -1 || navigator.userAgent.indexOf("Trident/") > -1;
-
-}
+})();

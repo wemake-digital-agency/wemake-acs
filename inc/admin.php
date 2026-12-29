@@ -1,1 +1,159 @@
-<?phpif(!defined( 'WMACS_ABSPATH')) exit;// Scripts and stylesadd_action('admin_enqueue_scripts', function(){    wp_enqueue_style('wmacs-admin-style', WMACS_URI.'/assets/css/admin.css', array(), WMACS_PLUGIN_VERSION, 'all');	wp_enqueue_script('wmacs-admin-js', WMACS_URI.'/assets/js/admin.js', array(), WMACS_PLUGIN_VERSION, true);	if(!empty($_GET['page']) && $_GET['page']=='wmacs'){        wp_enqueue_style('wmacs-spectrum-style', WMACS_URI.'/lib/spectrum/spectrum.css', array(), WMACS_PLUGIN_VERSION, 'all');        wp_enqueue_script('wmacs-spectrum-js', WMACS_URI.'/lib/spectrum/spectrum.js', array(), null, true);    }});// Plugin pagefunction wmacs_add_settings_page() {    add_options_page(        __('Accessibility Settings', WMACS_PLUGIN_SLUG),        __('Accessibility Settings', WMACS_PLUGIN_SLUG),        'manage_options',        'wmacs',        'wmacs_plugin_settings_page'    );}if(empty(get_option('wmacs_l'))){    add_action('admin_menu', 'wmacs_add_settings_page');}// Settings - allowed valuesfunction wmacs_sanitize_option_value($option, $value){    if($option['type'] == 'checkbox'){        return !empty($value);    }    if(!is_string($value)){        $value = '';    }    if($option['type'] == 'radio'){        return isset($option['options'][$value]) ? $value : '';    }    // Color: #hex, rgb(), rgba() or a color name    if(preg_match('/^[#a-zA-Z0-9(),.% ]{1,40}$/', $value)){        return $value;    }    return isset($option['default']) ? $option['default'] : '';}function wmacs_plugin_settings_page(){    $field_pref1 = 'wmacs_';    $field_pref2 = 'wmacs-';    $groups = array(        'tools' => 'Tools',        'style' => 'Style',        'visibility' => 'Visibility',        'position_pc' => 'Position (PC)',        'position_mob' => 'Position (Mobile)',    );    $options = array(        'show_for_pc'           => array(            'group' => 'visibility',            'type' => 'checkbox',            'default' => true,            'title' => 'Show for PC',        ),        'show_for_mob'          => array(            'group' => 'visibility',            'type' => 'checkbox',            'title' => 'Show for mobile devices',        ),        'increase_text'         => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Increase text',        ),        'decrease_text'         => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Decrease text',        ),        'grayscale'             => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Grayscale',        ),        'high_contrast'         => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'High contrast',        ),        'reverse_contrast'      => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Reverse contrast',        ),        'light_background'      => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Light background',        ),        'highlight_links'       => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Highlight links',        ),        'enable_readability'    => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Readability',        ),        'white_cursor'    => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'White cursor',        ),        'black_cursor'    => array(            'group' => 'tools',            'type' => 'checkbox',            'default' => true,            'title' => 'Black cursor',        ),        'button_color'    => array(            'group' => 'style',            'type' => 'color',            'default' => '#FDD736',            'title' => 'Button',        ),        'icon_color'    => array(            'group' => 'style',            'type' => 'color',            'default' => '#000000',            'title' => 'Icon',        ),        'popup_color'    => array(            'group' => 'style',            'type' => 'color',            'default' => '#FFFFFF',            'title' => 'Popup',        ),        'text_color'    => array(            'group' => 'style',            'type' => 'color',            'default' => '#5d5d5d',            'title' => 'Text',        ),        'link_color'    => array(            'group' => 'style',            'type' => 'color',            'default' => '#0089CB',            'title' => 'Links',        ),        'position_pc'   => array(            'group' => 'position_pc',            'type' => 'radio',            'options' => array(                'top' => 'Top',                'mid' => 'Middle',                'bot' => 'Bottom',            )        ),        'position_mob'  => array(            'group' => 'position_mob',            'type' => 'radio',            'options' => array(                'top' => 'Top',                'mid' => 'Middle',                'bot' => 'Bottom',            )        ),    );    // Set default options    if(empty(get_option($field_pref1 . 'set_default_options'))){        foreach($options as $option_k => $option){            if(!empty($option['default'])){                update_option($field_pref1 . $option_k, $option['default']);            }        }        update_option($field_pref1 . 'set_default_options', 1);    }    // Update options    if(!empty($_POST['wmacs_update_options'])){        check_admin_referer('wmacs_update_options', 'wmacs_nonce');        foreach($options as $option_k => $option){            update_option($field_pref1 . $option_k, wmacs_sanitize_option_value($option, isset($_POST[$option_k]) ? wp_unslash($_POST[$option_k]) : ''));        }    }    ?>    <div class="wmacs-form-wr">        <h2 class="wmacs-form-tt">            <?php _e('Accessibility Settings', WMACS_PLUGIN_SLUG); ?>        </h2>        <?php if(!empty($_POST['wmacs_update_options'])){ ?>            <div class="wmacs-form-success">                <?php _e('Settings successfully changed', WMACS_PLUGIN_SLUG); ?>            </div>        <?php } ?>        <form method="POST" action="" class="wmacs-form">            <input type="hidden" name="wmacs_update_options" value="1">            <?php wp_nonce_field('wmacs_update_options', 'wmacs_nonce'); ?>            <?php foreach($groups as $group_k=>$group_t){ ?>                <div class="wmacs-group-tt">                    <?php _e($group_t, WMACS_PLUGIN_SLUG) ?>                </div>                <div class="wmacs-fields-wr wmacs-fields-visibility -compact">                    <?php foreach($options as $option_k => $option){                        if($option['group']!==$group_k) continue;                        $field_id = preg_replace('/_/', '-', $option_k);                        ?>                        <?php if($option['type']=='checkbox'){ ?>                            <div class="wmacs-settings-field<?php echo ' -' . $option['type']; ?>">                                <input type="checkbox" name="<?php echo $option_k; ?>" id="<?php echo $field_pref2 . $field_id; ?>" value="1"<?php if(!empty(get_option($field_pref1 . $option_k))) echo ' checked'; ?>>                                <label for="<?php echo $field_pref2 . $field_id; ?>">                                    <?php _e($option['title'], WMACS_PLUGIN_SLUG) ?>                                </label>                            </div>                        <?php }elseif($option['type']=='radio' && !empty($option['options'])){                            $not_first = 0;                            foreach($option['options'] as $s_k=>$sub_opt){                                $checked = '';                                $value = get_option($field_pref1 . $option_k);                                if($value==$s_k || $not_first && empty($value)){                                    $checked = ' checked';                                }                                ?>                                <div class="wmacs-settings-field<?php echo ' -' . $option['type']; ?>">                                    <input type="radio" name="<?php echo $option_k; ?>" id="<?php echo $field_pref2 . $field_id . '_' . $s_k; ?>" value="<?php echo $s_k; ?>"<?php echo $checked; ?>>                                    <label for="<?php echo $field_pref2 . $field_id . '_' . $s_k; ?>">                                        <?php _e($sub_opt, WMACS_PLUGIN_SLUG) ?>                                    </label>                                </div>                                <?php                                $not_first = 1;                            }                        }elseif($option['type']=='color'){                            $value = esc_attr(get_option($field_pref1 . $option_k));                            ?>                            <div class="wmacs-settings-field<?php echo ' -' . $option['type']; ?>">                                <label for="<?php echo $field_pref2 . $field_id; ?>">                                    <?php _e($option['title'], WMACS_PLUGIN_SLUG) ?>                                </label>                                <input type="text" name="<?php echo $option_k; ?>" id="<?php echo $field_pref2 . $field_id; ?>" value="<?php echo $value; ?>">                            </div>                        <?php } ?>                    <?php } ?>                </div>            <?php } ?>            <button type="submit" class="wmacs-form-submit">                <?php _e('Save settings', WMACS_PLUGIN_SLUG); ?>            </button>        </form>    </div>    <?php}// "Settings" linkadd_action('admin_footer', function(){    if(!preg_match('/plugins\.php/', $_SERVER['REQUEST_URI'])){        return false;    }    ?>    <script>        jQuery(function($){            $("[data-slug='wemake-acs'] .plugin-version-author-uri").append(" | <a href=\'<?php echo get_admin_url() . 'options-general.php?page=wmacs'; ?>\'><?php _e('Accessibility Settings', WMACS_PLUGIN_SLUG) ?></a>");        });    </script>    <?php});?>
+<?php
+
+if (!defined('WMACS_ABSPATH')) exit;
+
+
+// Settings page
+
+function wmacs_add_settings_page() {
+
+    $hook = add_options_page(
+        __('Accessibility Settings', 'wemake-acs'),
+        __('Accessibility Settings', 'wemake-acs'),
+        'manage_options',
+        'wmacs',
+        'wmacs_plugin_settings_page'
+    );
+
+    add_action('admin_enqueue_scripts', function ($screen) use ($hook) {
+
+        if ($screen !== $hook) return;
+
+        wp_enqueue_style('wmacs-admin-style', WMACS_URI . '/assets/css/admin.css', array(), WMACS_PLUGIN_VERSION, 'all');
+        wp_enqueue_script('wmacs-admin-js', WMACS_URI . '/assets/js/admin.js', array(), WMACS_PLUGIN_VERSION, true);
+
+    });
+
+}
+
+if (empty(get_option('wmacs_l'))) {
+
+    add_action('admin_menu', 'wmacs_add_settings_page');
+
+    // "Settings" link on the Plugins screen
+
+    add_filter('plugin_action_links_' . plugin_basename(WMACS_ABSPATH . '/wemake_acs.php'), function ($links) {
+
+        $link = '<a href="' . esc_url(admin_url('options-general.php?page=wmacs')) . '">' . esc_html__('Accessibility Settings', 'wemake-acs') . '</a>';
+
+        return array_merge(array('wmacs-settings' => $link), $links);
+
+    });
+
+}
+
+
+function wmacs_save_options() {
+
+    check_admin_referer('wmacs_update_options', 'wmacs_nonce');
+
+    foreach (wmacs_get_options() as $key => $option) {
+        $value = isset($_POST[$key]) ? wp_unslash($_POST[$key]) : '';
+        update_option('wmacs_' . $key, wmacs_sanitize_option_value($option, $value));
+    }
+
+    update_option('wmacs_set_default_options', 1);
+
+}
+
+
+function wmacs_plugin_settings_page() {
+
+    $saved = !empty($_POST['wmacs_update_options']);
+
+    if ($saved) wmacs_save_options();
+
+    $groups = array(
+        'tools'        => __('Tools', 'wemake-acs'),
+        'style'        => __('Style', 'wemake-acs'),
+        'visibility'   => __('Visibility', 'wemake-acs'),
+        'position_pc'  => __('Position (PC)', 'wemake-acs'),
+        'position_mob' => __('Position (Mobile)', 'wemake-acs'),
+    );
+
+    $options = wmacs_get_options();
+
+    ?>
+    <div class="wrap wmacs-wrap">
+
+        <h1><?php esc_html_e('Accessibility Settings', 'wemake-acs'); ?></h1>
+
+        <?php if ($saved) { ?>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Settings successfully changed', 'wemake-acs'); ?></p></div>
+        <?php } ?>
+
+        <form method="post" action="" class="wmacs-form">
+
+            <input type="hidden" name="wmacs_update_options" value="1">
+            <?php wp_nonce_field('wmacs_update_options', 'wmacs_nonce'); ?>
+
+            <?php foreach ($groups as $group => $title) { ?>
+
+                <fieldset class="wmacs-card wmacs-card-<?php echo esc_attr($group); ?>">
+
+                    <legend><?php echo esc_html($title); ?></legend>
+
+                    <div class="wmacs-fields">
+                        <?php
+                        foreach ($options as $key => $option) {
+                            if ($option['group'] === $group) wmacs_settings_field($key, $option);
+                        }
+                        ?>
+                    </div>
+
+                    <?php if ($group == 'style') { ?>
+                        <p class="wmacs-contrast" role="status"
+                           data-text="<?php esc_attr_e('Hard to read: the contrast of "%1$s" and "%2$s" is %3$s, at least %4$s is needed.', 'wemake-acs'); ?>"></p>
+                        <button type="button" class="button wmacs-default-colors"><?php esc_html_e('Default colors', 'wemake-acs'); ?></button>
+                    <?php } ?>
+
+                </fieldset>
+
+            <?php } ?>
+
+            <button type="submit" class="button button-primary button-hero"><?php esc_html_e('Save settings', 'wemake-acs'); ?></button>
+
+        </form>
+    </div>
+    <?php
+
+}
+
+
+function wmacs_settings_field($key, $option) {
+
+    $id    = 'wmacs-' . str_replace('_', '-', $key);
+    $value = wmacs_get_option($key);
+
+    if ($option['type'] == 'radio') {
+
+        foreach ($option['options'] as $choice => $title) { ?>
+            <label class="wmacs-field" for="<?php echo esc_attr($id . '-' . $choice); ?>">
+                <input type="radio" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id . '-' . $choice); ?>" value="<?php echo esc_attr($choice); ?>"<?php checked($value, $choice); ?>>
+                <?php echo esc_html($title); ?>
+            </label>
+        <?php }
+
+    } elseif ($option['type'] == 'checkbox') { ?>
+
+        <label class="wmacs-field" for="<?php echo esc_attr($id); ?>">
+            <input type="checkbox" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="1"<?php checked(!empty($value)); ?>>
+            <?php echo esc_html($option['title']); ?>
+        </label>
+
+    <?php } else {
+
+        // The browser's color field takes only #rrggbb; a color saved in another form stays editable as text
+
+        if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', $value, $m)) $value = '#' . $m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3];
+
+        $type = preg_match('/^#[0-9a-f]{6}$/i', $value) ? 'color' : 'text'; ?>
+
+        <label class="wmacs-field wmacs-field-color" for="<?php echo esc_attr($id); ?>">
+            <input type="<?php echo esc_attr($type); ?>" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="<?php echo esc_attr($value); ?>" data-default="<?php echo esc_attr($option['default']); ?>">
+            <span><?php echo esc_html($option['title']); ?></span>
+        </label>
+
+    <?php }
+
+}

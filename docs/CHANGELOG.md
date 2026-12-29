@@ -3,6 +3,24 @@
 Releases and other changes, newest on top. Every entry: What, Why, Verify, Rollback, Task.
 Versions before 1.62.1 have no entries here; see the git history.
 
+## 2026-12-29 - 1.64: own widget, new design (not released yet)
+
+What:
+- New button and panel (`inc/frontend.php`, `assets/css/wemake-acs.css`). Everything works from the keyboard: real buttons with names and pressed states, Esc closes, focus returns to the button, the closed panel is out of the Tab order. The "Powered by" link to www.wemake.co.il stays and has a text name now (it was an SVG without one).
+- New script without jQuery (`assets/js/wemake-acs.js`). Text size 100-200% is measured from the original size (nested em sizes were enlarged twice); the choice is kept in localStorage between visits and applied in `<head>`, so pages don't flash.
+- Display modes rewritten: classes are on `<html>` (and still on `<body>`), grayscale and reverse contrast are one filter on `<html>`, icon fonts survive "Readable font".
+- The script no longer takes all links of Owl Carousel and bxSlider out of the Tab order, only the copies of slides.
+- Removed: bundled jQuery 3.4.1, the Spectrum color picker, the Ploni and icon fonts, Sass sources (the CSS is edited directly), unused functions with a developer's IP address. Icons and cursors are drawn for the plugin.
+- Settings page: WordPress look, the browser's color field, a warning about colors with too little contrast. Opening the page no longer writes settings (it used to turn the widget off on mobile).
+- Colors: a site whose five stored colors are the old defaults gets the new defaults; chosen colors stay.
+- The first request after an update clears the page cache (WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache). WP Rocket: the script is not delayed and the styles are kept by "Remove unused CSS".
+- Sites updated from an older version still get jQuery on the front end, because a theme may rely on it (option `wmacs_keep_jquery`); new installs don't.
+- The plugin works from a folder with any name. `release.yml`: no `lib` folder in the zip.
+Why: Decision 2026-12-29 "The plugin is fully our own product".
+Verify: Open a page, Tab to the button, Enter, walk through the panel, Esc. Try each mode and "Reset". Tested on a scratch WordPress 7.0 (PHP 8.3, Hebrew and English) in Chrome: update over 1.63.2 with old settings, new install, renamed folder, 320 px, 200% zoom, text spacing, axe WCAG A/AA; PHP lint on 7.4 and 8.3; the new files tried on the live pages of a few sites in a local browser. Not tested: Safari, Firefox, screen readers, WP Rocket "Remove unused CSS", the update through the update server.
+Rollback: Publish a release with the previous code and a higher version. Options added: `wmacs_version`, `wmacs_keep_jquery`; older versions ignore them.
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-12-23 - 1.63.2: version in the address of the front-end script
 
 What: `inc/frontend.php`: `assets/js/wemake-acs.js` is loaded with `?ver=<plugin version>`, like the CSS (was loaded without a version). Version 1.63.2. No other code changes.
