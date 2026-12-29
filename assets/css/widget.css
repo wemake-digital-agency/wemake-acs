@@ -105,23 +105,54 @@
     white-space: nowrap !important;
 }
 
-/* Button: a tab on the left edge of the screen */
+/* Button: a tab that grows out of the left edge of the screen. The two curves above and below it are ::before and
+   ::after; the outline and the shadow are a filter, so they follow the whole shape */
 
 #wemake-plg-acs-frontend .wm-plg-acs-button {
+    position: relative !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 50px !important;
-    height: 54px !important;
-    border-radius: 0 16px 16px 0 !important;
+    width: 48px !important;
+    height: 56px !important;
+    border-radius: 0 18px 18px 0 !important;
     background: var(--wmacs-button) !important;
     color: var(--wmacs-icon) !important;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, .7), 0 6px 18px rgba(16, 32, 64, .28) !important;
+    filter: drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff) drop-shadow(0 4px 8px rgba(16, 32, 64, .25)) !important;
     transition: width .18s ease !important;
 }
 
 #wemake-plg-acs-frontend .wm-plg-acs-button:hover {
-    width: 58px !important;
+    width: 56px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button::before,
+#wemake-plg-acs-frontend .wm-plg-acs-button::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: auto !important;
+    left: 0 !important;
+    display: block !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button::before {
+    bottom: calc(100% - .5px) !important;
+    background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--wmacs-button) 14px) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button::after {
+    top: calc(100% - .5px) !important;
+    background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--wmacs-button) 14px) !important;
 }
 
 #wemake-plg-acs-frontend .wm-plg-acs-button:focus-visible {
@@ -412,7 +443,7 @@
     }
 
     #wemake-plg-acs-frontend.-pos-pc-mid {
-        top: calc(50% - 27px);
+        top: calc(50% - 28px);
     }
 
     #wemake-plg-acs-frontend.-pos-pc-bot {
@@ -443,7 +474,7 @@
     }
 
     #wemake-plg-acs-frontend.-pos-mob-mid {
-        top: calc(50% - 27px);
+        top: calc(50% - 28px);
     }
 
     #wemake-plg-acs-frontend.-pos-mob-bot {
