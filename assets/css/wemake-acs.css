@@ -517,11 +517,24 @@ html.wm-plg-acs-links body a:focus-visible:not(#wemake-plg-acs-frontend *) {
     outline: 5px double currentColor;
 }
 
-/* Readable font: icon fonts keep their own */
+/* Readable font: icon fonts keep their own. Only regular and bold Arial: very heavy headings would get
+   Arial Black on Windows, which has no Hebrew */
+
+@font-face {
+    font-family: "WMACS Arial";
+    src: local("Arial"), local("ArialMT");
+    font-weight: 100 500;
+}
+
+@font-face {
+    font-family: "WMACS Arial";
+    src: local("Arial Bold"), local("Arial-BoldMT");
+    font-weight: 501 1000;
+}
 
 html.wm-plg-acs-fonts body,
 html.wm-plg-acs-fonts body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *, svg *, i, [class*="icon"], [class*="Icon"], [class*="fa-"], [class*="glyph"], [data-icon]) {
-    font-family: Arial, Helvetica, sans-serif !important;
+    font-family: "WMACS Arial", Arial, Helvetica, sans-serif !important;
     font-style: normal !important;
     letter-spacing: .02em !important;
 }
