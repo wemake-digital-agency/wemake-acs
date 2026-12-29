@@ -348,8 +348,9 @@
             if (e.relatedTarget && !root.contains(e.relatedTarget)) close(false);
         });
 
+        // Not a click made by a script: some themes "click" their own elements to close menus on every click
         document.addEventListener("click", function (e) {
-            if (!root.contains(e.target)) close(false);
+            if (e.isTrusted && !root.contains(e.target)) close(false);
         });
 
         // A new breakpoint of the theme has its own text sizes

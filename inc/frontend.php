@@ -38,7 +38,7 @@ function wmacs_custom_colors_css() {
     $vars = array(
         'button_color' => array('--wmacs-button'),
         'icon_color'   => array('--wmacs-icon'),
-        'popup_color'  => array('--wmacs-bg', '--wmacs-tile'),
+        'popup_color'  => array('--wmacs-bg'),
         'text_color'   => array('--wmacs-text', '--wmacs-logo'),
         'link_color'   => array('--wmacs-accent'),
     );
@@ -50,6 +50,9 @@ function wmacs_custom_colors_css() {
         if (strcasecmp($color, $options[$key]['default']) === 0) continue;
 
         foreach ($names as $name) $css .= $name . ':' . $color . ';';
+
+        // Tiles: the color of the popup, a little closer to the color of the text
+        if ($key == 'popup_color') $css .= '--wmacs-tile:color-mix(in srgb,var(--wmacs-bg) 94%,var(--wmacs-text));';
 
     }
 
