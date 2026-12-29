@@ -70,12 +70,24 @@
     }
 
     // Every element with its own text is measured at the original size first and enlarged after that,
-    // so sizes set in em are not enlarged twice
+    // so sizes set in em are not enlarged twice. Without transitions: a theme that changes sizes smoothly would
+    // give a size from the middle of the change, and the text would grow with every click, also on "minus"
     function zoom() {
+        var changed = fonts;
+
+        html.classList.add("wmacs-measure");
         restoreFonts();
+        if (state.zoom > 100) enlarge();
 
-        if (state.zoom === 100) return;
+        // Reading a size applies it before transitions are back, also in parts of the page that are not drawn yet
+        changed.concat(fonts).forEach(function (item) {
+            item.applied = getComputedStyle(item.el).fontSize;
+        });
 
+        html.classList.remove("wmacs-measure");
+    }
+
+    function enlarge() {
         var scale = state.zoom / 100,
             all = document.body.querySelectorAll("*:not(script):not(style):not(noscript)"),
             i, el, css, size, line;

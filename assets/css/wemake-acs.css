@@ -42,6 +42,21 @@
     -webkit-tap-highlight-color: transparent !important;
 }
 
+/* "all" leaves the direction as it is: a theme may force its own one on every element */
+
+#wemake-plg-acs-frontend[dir="ltr"],
+#wemake-plg-acs-frontend [dir="ltr"] {
+    direction: ltr !important;
+}
+
+#wemake-plg-acs-frontend[dir="rtl"] {
+    direction: rtl !important;
+}
+
+#wemake-plg-acs-frontend :is(div, ul, li, span, a, button):not([dir]) {
+    direction: inherit !important;
+}
+
 #wemake-plg-acs-frontend :is(div, ul) {
     display: block !important;
 }
@@ -128,8 +143,10 @@
     transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .16s, visibility 0s .22s !important;
 }
 
+/* The highest possible: a cookie banner that appears later must not cover the open panel */
+
 #wemake-plg-acs-frontend.active {
-    z-index: 999999 !important;
+    z-index: 2147483647 !important;
 }
 
 #wemake-plg-acs-frontend.active .wm-plg-acs-overlay {
@@ -590,6 +607,14 @@ html.wm-plg-acs-fonts body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-front
 
 html.wm-plg-acs-fonts body :is(p, li):not(#wemake-plg-acs-frontend *) {
     line-height: 1.7 !important;
+}
+
+/* For a moment, while the script measures the text */
+
+html.wmacs-measure body *:not(#wemake-plg-acs-frontend *),
+html.wmacs-measure body *:not(#wemake-plg-acs-frontend *)::before,
+html.wmacs-measure body *:not(#wemake-plg-acs-frontend *)::after {
+    transition: none !important;
 }
 
 /* Text spacing: the values of WCAG 1.4.12. Line height only where text runs: menus use it for their own height */

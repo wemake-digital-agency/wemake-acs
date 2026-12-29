@@ -7,7 +7,7 @@ Versions before 1.62.1 have no entries here; see the git history.
 
 What:
 - New button and panel (`inc/frontend.php`, `assets/css/wemake-acs.css`). Everything works from the keyboard: real buttons with names and pressed states, Esc closes, focus returns to the button, the closed panel is out of the Tab order. The "Powered by" link to www.wemake.co.il stays and has a text name now (it was an SVG without one).
-- New script without jQuery (`assets/js/wemake-acs.js`). Text size 100-200% is measured from the original size (nested em sizes were enlarged twice); the choice is kept in localStorage between visits and applied in `<head>`, so pages don't flash.
+- New script without jQuery (`assets/js/wemake-acs.js`). Text size 100-200% is measured from the original size (nested em sizes were enlarged twice), without the theme's transitions: a size read in the middle of one made the text grow with every click; the choice is kept in localStorage between visits and applied in `<head>`, so pages don't flash.
 - Display modes rewritten: classes are on `<html>` (and still on `<body>`), grayscale and reverse contrast are one filter on `<html>`, icon fonts survive "Readable font", and very heavy headings get Arial Bold in it (Arial Black has no Hebrew).
 - New tools: "Text spacing" (the values of WCAG 1.4.12; no letter spacing in Arabic, where it breaks words) and "Stop animations" (CSS animations, autoplay videos, Owl Carousel, Slick, Swiper, FlexSlider; what it can't stop is in the README). They are on after an update.
 - New setting: the page of the accessibility statement. The panel links to it, in the language of the page with WPML or Polylang. No page chosen - no link.
