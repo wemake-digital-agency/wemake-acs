@@ -7,16 +7,17 @@
     if (!card) return;
 
     var note = card.querySelector(".wmacs-contrast"),
-        // Text needs 4.5:1, the icon of the button 3:1 (WCAG 1.4.3 and 1.4.11)
-        pairs = [["icon_color", "button_color", 3], ["text_color", "popup_color", 4.5], ["link_color", "popup_color", 4.5]];
+        // Text needs 4.5:1 (WCAG 1.4.3). The color of the button is also behind the names of the tools that are on,
+        // there it is 12% darker (--wmacs-fill in wemake-acs.css)
+        pairs = [["icon_color", "button_color", 4.5, 0.88], ["text_color", "popup_color", 4.5, 1], ["link_color", "popup_color", 4.5, 1]];
 
     function field(name) {
         return card.querySelector("[name='" + name + "']");
     }
 
-    function luminance(hex) {
+    function luminance(hex, shade) {
         return [1, 3, 5].reduce(function (sum, at, i) {
-            var v = parseInt(hex.substr(at, 2), 16) / 255;
+            var v = parseInt(hex.substr(at, 2), 16) * shade / 255;
             return sum + [0.2126, 0.7152, 0.0722][i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
         }, 0);
     }
@@ -29,7 +30,7 @@
 
             if (a.type !== "color" || b.type !== "color") return;
 
-            var l = [luminance(a.value), luminance(b.value)],
+            var l = [luminance(a.value, 1), luminance(b.value, pair[3])],
                 ratio = (Math.max(l[0], l[1]) + 0.05) / (Math.min(l[0], l[1]) + 0.05);
 
             if (ratio >= pair[2]) return;
