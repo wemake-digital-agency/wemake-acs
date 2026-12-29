@@ -2,6 +2,16 @@
 
 Newest on top. Never delete an entry; mark replaced ones `Status: superseded by <date> <title>`.
 
+## 2026-12-29 - The button: a tab with curved edges
+
+Decided by: Vitalii
+Context: Several shapes and icons were drawn for the new button.
+Decision: A tab that grows out of the screen edge with curved edges, a soft shadow and no light outline. The icon stays the thin standing person.
+Why: Vitalii's choice from the variants; the light outline looked odd on real pages.
+Affects: `assets/css/widget.css` (the button and its `::before` / `::after`), `person` in `wmacs_icon()`. The focus ring for the keyboard is not the outline that was removed: it stays.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-12-29 - The plugin is fully our own product
 
 Decided by: Lev and Vitalii (call of 2026-12-29); the new design - Vitalii
