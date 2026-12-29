@@ -106,7 +106,7 @@
 }
 
 /* Button: a tab that grows out of the left edge of the screen. The two curves above and below it are ::before and
-   ::after; the outline and the shadow are a filter, so they follow the whole shape */
+   ::after; the shadow is a filter, so it follows the whole shape */
 
 #wemake-plg-acs-frontend .wm-plg-acs-button {
     position: relative !important;
@@ -118,7 +118,7 @@
     border-radius: 0 18px 18px 0 !important;
     background: var(--wmacs-button) !important;
     color: var(--wmacs-icon) !important;
-    filter: drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff) drop-shadow(0 4px 8px rgba(16, 32, 64, .25)) !important;
+    filter: drop-shadow(0 4px 8px rgba(16, 32, 64, .25)) !important;
     transition: width .18s ease !important;
 }
 
