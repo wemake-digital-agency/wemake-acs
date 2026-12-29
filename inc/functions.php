@@ -35,6 +35,7 @@ function wmacs_get_translation($locale) {
 
 /**
  * All settings with their default values. A setting is stored in the option "wmacs_<key>".
+ * "since": the version that added it, for settings newer than 1.63 (see wmacs_get_option()).
  */
 function wmacs_get_options() {
 
@@ -53,12 +54,12 @@ function wmacs_get_options() {
         'grayscale'          => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Grayscale', 'wemake-acs')),
         'enable_readability' => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Readable font', 'wemake-acs')),
         'highlight_links'    => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Highlight links', 'wemake-acs')),
-        'text_spacing'       => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Text spacing', 'wemake-acs')),
-        'stop_motion'        => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Stop animations', 'wemake-acs')),
+        'text_spacing'       => array('since' => '1.64', 'group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Text spacing', 'wemake-acs')),
+        'stop_motion'        => array('since' => '1.64', 'group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Stop animations', 'wemake-acs')),
         'white_cursor'       => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Big white cursor', 'wemake-acs')),
         'black_cursor'       => array('group' => 'tools', 'type' => 'checkbox', 'default' => 1, 'title' => __('Big black cursor', 'wemake-acs')),
 
-        'statement_page'     => array('group' => 'statement', 'type' => 'page', 'default' => 0, 'title' => __('Page', 'wemake-acs')),
+        'statement_page'     => array('since' => '1.64', 'group' => 'statement', 'type' => 'page', 'default' => 0, 'title' => __('Page', 'wemake-acs')),
 
         'button_color'       => array('group' => 'style', 'type' => 'color', 'default' => '#116FFF', 'title' => __('Button', 'wemake-acs')),
         'icon_color'         => array('group' => 'style', 'type' => 'color', 'default' => '#FFFFFF', 'title' => __('Icon', 'wemake-acs')),
@@ -109,7 +110,9 @@ function wmacs_get_option($key) {
 
     $value = get_option('wmacs_' . $key, null);
 
-    if ($value === null) return $option['default']; // added in an update, after the settings were saved
+    // Added in an update, after the settings were saved. An older setting that is missing means "off":
+    // some old versions didn't store "Show for mobile devices" when it was switched off
+    if ($value === null && isset($option['since'])) return $option['default'];
 
     if ($option['type'] == 'checkbox') return !empty($value);
 

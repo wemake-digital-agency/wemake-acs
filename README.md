@@ -31,7 +31,7 @@ No build step, no libraries: edit the files directly.
   three `.po` files; compile the `.mo` after that.
 
 A new tool: a setting in `wmacs_get_options()` (group `tools`), its action in `$tools` and an icon in `inc/frontend.php`,
-the rules for `html.wm-plg-acs-<action>` in the CSS. It is on by default, also on sites that already saved their settings.
+the rules for `html.wm-plg-acs-<action>` in the CSS. With `'since' => '<version>'` it is on also on sites that already saved their settings.
 
 "Stop animations" stops CSS animations and transitions, videos that play by themselves, Owl Carousel, Slick, Swiper,
 FlexSlider, `<marquee>` and `.md-marquee`. It doesn't stop GIFs, canvas, videos in an iframe (YouTube, Vimeo) or movement by
