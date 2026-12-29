@@ -215,6 +215,32 @@
 
     // ---------- Applying the choice ----------
 
+    // A thin short line with its own color: the bars of a menu button (upright ones can be turned by the theme)
+    function isBar(css, width, height) {
+        var thin = Math.min(width, height), length = Math.max(width, height);
+
+        return thin >= 1 && thin <= 6 && length >= 10 && length <= 60 && !/^rgba\(.*, 0\)$|^transparent$/.test(css.backgroundColor);
+    }
+
+    // Small boxes without text: bars get the color of links, icons that are background pictures get an outline
+    function markSmall(el) {
+        if (el.hasAttribute("data-wmacs-bar") || !el.offsetWidth || el.offsetWidth > 60 || el.offsetHeight > 60) return;
+
+        var picture = /url\(/.test(getComputedStyle(el).backgroundImage);
+
+        var bars = ["before", "after"].filter(function (name) {
+            var css = getComputedStyle(el, "::" + name);
+
+            if (css.content !== "none" && /url\(/.test(css.content + css.backgroundImage)) picture = true;
+
+            return css.content !== "none" && isBar(css, parseFloat(css.width), parseFloat(css.height));
+        });
+
+        if (isBar(getComputedStyle(el), el.offsetWidth, el.offsetHeight)) bars.push("self");
+        if (picture) bars.push("icon");
+        if (bars.length) el.setAttribute("data-wmacs-bar", bars.join(" "));
+    }
+
     // Boxes without content: pictures and overlays that must not get the plain background of a contrast mode
     function markBlank() {
         if (!GROUPS[0].some(isOn)) return;
@@ -223,6 +249,7 @@
             // A box without text that lies over a picture (a banner link) would hide the picture
             if (!el.textContent.trim() && (!el.firstElementChild || getComputedStyle(el).position === "absolute")) {
                 el.setAttribute("data-wmacs-blank", "");
+                markSmall(el);
             } else if (el.hasAttribute("data-wmacs-blank")) {
                 el.removeAttribute("data-wmacs-blank");
             }

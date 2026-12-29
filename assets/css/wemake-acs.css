@@ -544,9 +544,24 @@ html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-plain
     background: none !important;
 }
 
+/* Icon fonts: the sign itself can have its own color */
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *)::before,
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *)::after {
+    color: inherit !important;
+}
+
+/* The bars of a menu button: black ones would disappear on black */
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-bar~="self"],
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-bar~="before"]::before,
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-bar~="after"]::after {
+    background: var(--wmacs-m-link) !important;
+}
+
 /* A thin outline keeps dark logos and icons visible on black, and white ones on white */
 
-html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(img, svg, a > i[data-wmacs-blank], button > i[data-wmacs-blank]):not(#wemake-plg-acs-frontend *) {
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(img, svg, a > i[data-wmacs-blank], button > i[data-wmacs-blank], [data-wmacs-bar~="icon"]):not(#wemake-plg-acs-frontend *) {
     filter: drop-shadow(0 0 1px var(--wmacs-m-text)) drop-shadow(0 0 1px var(--wmacs-m-text)) !important;
 }
 
