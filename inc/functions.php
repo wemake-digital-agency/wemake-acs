@@ -179,6 +179,31 @@ function wmacs_after_update() {
 
     do_action('litespeed_purge_all');                                    // LiteSpeed Cache
 
+    // Wemake Cache clears itself only for a logged-in admin
+    if (defined('WMCC_CACHE_DIR') && basename(WMCC_CACHE_DIR) === 'wm-cache') wmacs_delete_cache(WMCC_CACHE_DIR);
+
+}
+
+/**
+ * Deletes everything inside a cache folder; the folder itself stays.
+ */
+function wmacs_delete_cache($dir) {
+
+    if (is_link($dir) || !is_dir($dir)) return;
+
+    foreach (array_diff((array) @scandir($dir), array('.', '..')) as $name) {
+
+        $path = $dir . '/' . $name;
+
+        if (is_dir($path) && !is_link($path)) {
+            wmacs_delete_cache($path);
+            @rmdir($path);
+        } else {
+            @unlink($path);
+        }
+
+    }
+
 }
 
 /**

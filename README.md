@@ -94,7 +94,7 @@ Never edit plugin files directly on a site: the next update overwrites them. Fix
 
 1. WP Admin → Plugins → **Wemake Accessibility** → *Update now* (*Dashboard → Updates → Check again* forces a check).
    Or upload `wemake-acs.zip` manually: Plugins → Add New → Upload Plugin → *Replace current with uploaded*.
-2. Clear the whole cache (WP Rocket / LiteSpeed). With WP Rocket's "Minify JavaScript files" this step is required: it
-   keeps its own copy of `wemake-acs.js` until the cache is cleared, so visitors get the old script and the button may not
-   open.
+2. From 1.64 the plugin clears the cache of WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache and Wemake Cache by
+   itself, on the first request after the update that WordPress handles (opening wp-admin is enough). Clear any other cache
+   (Cloudflare pages, the host's cache) by hand: old HTML with the new script leaves a button that doesn't open.
 3. Open a page, click the accessibility button and check that the panel opens.

@@ -16,7 +16,7 @@ What:
 - Removed: bundled jQuery 3.4.1, the Spectrum color picker, the Ploni and icon fonts, Sass sources (the CSS is edited directly), unused functions with a developer's IP address. Icons and cursors are drawn for the plugin.
 - Settings page: WordPress look, the browser's color field, a warning about colors with too little contrast. Opening the page no longer writes settings (it used to turn the widget off on mobile).
 - Colors: a site whose five stored colors are the old defaults gets the new defaults; chosen colors stay. As before, "Tools" colors only the icons and the statement link; what is switched on has the color of the button.
-- The first request after an update clears the page cache (WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache). WP Rocket: the script is not delayed and the styles are kept by "Remove unused CSS".
+- The first request after an update clears the page cache (WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, Wemake Cache). WP Rocket: the script is not delayed and the styles are kept by "Remove unused CSS".
 - Sites updated from an older version still get jQuery on the front end, because a theme may rely on it (option `wmacs_keep_jquery`); new installs don't.
 - The plugin works from a folder with any name. `release.yml`: no `lib` folder in the zip.
 Why: Decision 2026-12-29 "The plugin is fully our own product".
