@@ -29,7 +29,7 @@
 
 @supports (color: color-mix(in srgb, red, red)) {
     #wemake-plg-acs-frontend {
-        --wmacs-fill: color-mix(in srgb, var(--wmacs-button) 88%, #000);
+        --wmacs-fill: color-mix(in srgb, var(--wmacs-button) 82%, #000);
     }
 }
 
@@ -336,7 +336,7 @@
     min-height: 32px !important;
     margin-top: 10px !important;
     border-radius: 8px !important;
-    color: var(--wmacs-accent) !important;
+    color: var(--wmacs-text) !important;
     font-size: 14px !important;
     font-weight: 600 !important;
 }
@@ -351,6 +351,7 @@
 }
 
 #wemake-plg-acs-frontend .wm-plg-acs-statement .wm-plg-acs-icon {
+    color: var(--wmacs-accent) !important;
     width: 20px !important;
     height: 20px !important;
 }
