@@ -69,8 +69,10 @@
         classes(data);
     });
 
-    // The links lead nowhere here
+    // Only the links to WeMake lead somewhere here, in a new tab
     document.addEventListener("click", function (e) {
-        if (e.target.closest("a")) e.preventDefault();
+        var link = e.target.closest("a");
+
+        if (link && link.target !== "_blank") e.preventDefault();
     });
 })();

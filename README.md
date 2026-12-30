@@ -33,7 +33,7 @@ No build step, no libraries: edit the files directly.
   link the old style by hand, and pages cached before the update ask for both.
 - `inc/widget.php` - HTML of the button and the panel, icons, color variables: for the front end and for the preview.
 - `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
-- `assets/js/preview.js`, `assets/css/preview.css` - the preview on the settings page: a sample page with the real widget in a sandboxed frame, everything inline. It shows what is chosen in the form before it is saved.
+- `assets/js/preview.js`, `assets/css/preview.css` - the preview on the settings page: a sample page with the real widget in a sandboxed frame, everything inline. It shows what is chosen in the form before it is saved. Ready-made colors: `wmacs_color_templates()` in `inc/admin.php`.
 - `languages/` - Hebrew (`he_IL`), Russian (`ru_RU`) and Arabic (`ar`), `.po` and `.mo`. Another locale of the same
   language uses the same file (`wmacs_get_translation()`), other languages show English texts. A new text goes into all
   three `.po` files; compile the `.mo` after that.

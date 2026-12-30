@@ -79,8 +79,20 @@ msgstr "הכלים בחלונית משנים את העמוד הזה כמו שה�
 msgid "Sample link"
 msgstr "קישור לדוגמה"
 
-msgid "Default colors"
-msgstr "צבעי ברירת מחדל"
+msgid "Default"
+msgstr "ברירת מחדל"
+
+msgid "Dark"
+msgstr "כהה"
+
+msgid "Green"
+msgstr "ירוק"
+
+msgid "Black and white"
+msgstr "שחור-לבן"
+
+msgid "Ready-made colors"
+msgstr "ערכות צבעים מוכנות"
 
 msgid "Hard to read: the contrast of \"%1$s\" and \"%2$s\" is %3$s, at least %4$s is needed."
 msgstr "קשה לקריאה: הניגודיות בין \"%1$s\" ל\"%2$s\" היא %3$s, נדרש לפחות %4$s."

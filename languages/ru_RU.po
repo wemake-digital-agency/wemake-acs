@@ -79,8 +79,20 @@ msgstr "Инструменты панели меняют эту страницу
 msgid "Sample link"
 msgstr "Пример ссылки"
 
-msgid "Default colors"
-msgstr "Цвета по умолчанию"
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Green"
+msgstr "Зелёная"
+
+msgid "Black and white"
+msgstr "Чёрно-белая"
+
+msgid "Ready-made colors"
+msgstr "Готовые цвета"
 
 msgid "Hard to read: the contrast of \"%1$s\" and \"%2$s\" is %3$s, at least %4$s is needed."
 msgstr "Плохо читается: контраст «%1$s» и «%2$s» - %3$s, нужно не меньше %4$s."

@@ -1,4 +1,4 @@
-/* Wemake Accessibility - settings page: live preview, default colors, a warning about colors that are hard to read */
+/* Wemake Accessibility - settings page: live preview, ready-made colors, a warning about colors that are hard to read */
 (function () {
     "use strict";
 
@@ -58,6 +58,32 @@
         say(note, lines.join(" "));
     }
 
+    // ---------- Ready-made colors ----------
+
+    var templates = all(".wmacs-template").map(function (button) {
+        return {button: button, colors: JSON.parse(button.getAttribute("data-colors"))};
+    });
+
+    function markTemplate() {
+        templates.forEach(function (template) {
+            var chosen = Object.keys(template.colors).every(function (name) {
+                return field(name).value.toLowerCase() === template.colors[name].toLowerCase();
+            });
+
+            template.button.setAttribute("aria-pressed", chosen ? "true" : "false");
+        });
+    }
+
+    templates.forEach(function (template) {
+        template.button.addEventListener("click", function () {
+            Object.keys(template.colors).forEach(function (name) {
+                field(name).type = "color";
+                field(name).value = template.colors[name].toLowerCase();
+            });
+            changed("");
+        });
+    });
+
     // ---------- Unsaved changes ----------
 
     var unsaved = form.querySelector(".wmacs-unsaved"),
@@ -72,23 +98,29 @@
     // ---------- Preview ----------
 
     var preview = wrap.querySelector(".wmacs-preview"),
+        layout = wrap.querySelector(".wmacs-layout"),
         stage = preview.querySelector(".wmacs-stage"),
         frame = stage.querySelector("iframe"),
         hiddenNote = preview.querySelector(".wmacs-hidden-note"),
-        // Wider than 768px, so that the widget takes its look for computers
-        sizes = {pc: 800, mob: 375},
-        HEIGHT = 760,
         device = "pc",
         ready = false;
 
+    // The frame is as large as the free place on the screen, in real size. Only on a small screen it is scaled down:
+    // the widget needs more than 768px for its look on computers, and the whole panel has to fit
     function resize() {
-        var scale = stage.clientWidth / sizes.pc;
+        var width = stage.clientWidth,
+            top = layout.getBoundingClientRect().top + window.pageYOffset +
+                stage.getBoundingClientRect().top - preview.getBoundingClientRect().top,
+            height = Math.max(460, window.innerHeight - top - 56),
+            scale = Math.min(1, height / 720, device === "pc" ? width / 800 : 1),
+            size = device === "pc" ? {w: width / scale, h: height / scale} : {w: 375, h: Math.min(812, height / scale)};
 
-        frame.style.width = sizes[device] + "px";
-        frame.style.height = HEIGHT + "px";
-        frame.style.left = (stage.clientWidth - sizes[device] * scale) / 2 + "px";
+        stage.style.height = height + "px";
+        frame.style.width = size.w + "px";
+        frame.style.height = size.h + "px";
+        frame.style.left = (width - size.w * scale) / 2 + "px";
+        frame.style.top = (height - size.h * scale) / 2 + "px";
         frame.style.transform = "scale(" + scale + ")";
-        stage.style.height = HEIGHT * scale + "px";
     }
 
     function setDevice(name) {
@@ -139,20 +171,13 @@
         if (place) setDevice(place[1]);
 
         check();
+        markTemplate();
         say(unsaved, values() === saved ? "" : unsaved.getAttribute("data-text"));
         send(!(place || name === "button_color" || name === "icon_color"));
     }
 
     form.addEventListener("input", function (e) {
         changed(e.target.name);
-    });
-
-    card.querySelector(".wmacs-default-colors").addEventListener("click", function () {
-        all("[data-default]").forEach(function (input) {
-            input.type = "color";
-            input.value = input.getAttribute("data-default").toLowerCase();
-        });
-        changed("");
     });
 
     all(".wmacs-devices button").forEach(function (button) {
@@ -170,10 +195,13 @@
     preview.hidden = false;
     resize();
     window.addEventListener("resize", resize);
+    // WordPress and other plugins move their notices above the form
+    window.addEventListener("load", resize);
     // The menu of wp-admin can be folded without a resize of the window
     if (window.ResizeObserver) new ResizeObserver(resize).observe(preview);
 
     frame.srcdoc = frame.getAttribute("data-html");
 
     check();
+    markTemplate();
 })();

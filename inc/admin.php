@@ -59,6 +59,44 @@ function wmacs_save_options() {
 }
 
 
+/**
+ * "Powered by WeMake" for the top of the settings page and for the footer of the preview.
+ */
+function wmacs_brand_link() {
+
+    return '<a class="wmacs-brand" dir="ltr" href="https://www.wemake.co.il/" target="_blank" rel="noopener" aria-label="'
+        . esc_attr('Powered by WeMake digital ' . __('(opens in a new tab)', 'wemake-acs')) . '"><span lang="en">Powered by</span>' . wmacs_logo() . '</a>';
+
+}
+
+
+/**
+ * Ready-made colors. In all of them the text has the contrast that the settings page asks for (4.5:1).
+ */
+function wmacs_color_templates() {
+
+    $default = array();
+
+    foreach (wmacs_get_options() as $key => $option) {
+        if ($option['type'] == 'color') $default[$key] = $option['default'];
+    }
+
+    return array(
+        array('title' => __('Default', 'wemake-acs'), 'colors' => $default),
+        array('title' => __('Dark', 'wemake-acs'), 'colors' => array(
+            'button_color' => '#116FFF', 'icon_color' => '#FFFFFF', 'popup_color' => '#171B24', 'text_color' => '#F4F6FA', 'link_color' => '#7FB0FF',
+        )),
+        array('title' => __('Green', 'wemake-acs'), 'colors' => array(
+            'button_color' => '#0B7A4B', 'icon_color' => '#FFFFFF', 'popup_color' => '#FFFFFF', 'text_color' => '#14291F', 'link_color' => '#0B7A4B',
+        )),
+        array('title' => __('Black and white', 'wemake-acs'), 'colors' => array(
+            'button_color' => '#111111', 'icon_color' => '#FFFFFF', 'popup_color' => '#FFFFFF', 'text_color' => '#111111', 'link_color' => '#111111',
+        )),
+    );
+
+}
+
+
 function wmacs_plugin_settings_page() {
 
     $saved = !empty($_POST['wmacs_update_options']);
@@ -79,7 +117,13 @@ function wmacs_plugin_settings_page() {
     ?>
     <div class="wrap wmacs-wrap">
 
-        <h1><?php esc_html_e('Accessibility Settings', 'wemake-acs'); ?></h1>
+        <div class="wmacs-head">
+            <h1><?php esc_html_e('Accessibility Settings', 'wemake-acs'); ?></h1>
+            <?php echo wmacs_brand_link(); ?>
+        </div>
+
+        <?php // WordPress puts the notices after this line, not into the row with the title ?>
+        <hr class="wp-header-end">
 
         <?php if ($saved) { ?>
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Settings successfully changed', 'wemake-acs'); ?></p></div>
@@ -113,7 +157,17 @@ function wmacs_plugin_settings_page() {
                         <?php if ($group == 'style') { ?>
                             <p class="wmacs-contrast" role="status"
                                data-text="<?php esc_attr_e('Hard to read: the contrast of "%1$s" and "%2$s" is %3$s, at least %4$s is needed.', 'wemake-acs'); ?>"></p>
-                            <button type="button" class="button wmacs-default-colors"><?php esc_html_e('Default colors', 'wemake-acs'); ?></button>
+                            <span class="wmacs-label" id="wmacs-templates"><?php esc_html_e('Ready-made colors', 'wemake-acs'); ?></span>
+                            <div class="wmacs-templates" role="group" aria-labelledby="wmacs-templates">
+                                <?php foreach (wmacs_color_templates() as $template) { $colors = $template['colors']; ?>
+                                    <button type="button" class="wmacs-template" aria-pressed="false" data-colors="<?php echo esc_attr(wp_json_encode($colors)); ?>">
+                                        <span class="wmacs-sample" style="background:<?php echo esc_attr($colors['popup_color']); ?>;color:<?php echo esc_attr($colors['text_color']); ?>" aria-hidden="true">
+                                            <i style="background:<?php echo esc_attr($colors['button_color']); ?>"></i><i style="background:<?php echo esc_attr($colors['link_color']); ?>"></i><b>Aa</b>
+                                        </span>
+                                        <?php echo esc_html($template['title']); ?>
+                                    </button>
+                                <?php } ?>
+                            </div>
                         <?php } ?>
 
                     </fieldset>
@@ -139,7 +193,7 @@ function wmacs_plugin_settings_page() {
 
                 <div class="wmacs-stage">
                     <?php // Not allow-same-origin: what an admin tries here must not get into the saved choice for the site itself ?>
-                    <iframe title="<?php esc_attr_e('Preview', 'wemake-acs'); ?>" sandbox="allow-scripts" data-html="<?php echo htmlspecialchars($preview, ENT_QUOTES, 'UTF-8'); ?>"></iframe>
+                    <iframe title="<?php esc_attr_e('Preview', 'wemake-acs'); ?>" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" data-html="<?php echo htmlspecialchars($preview, ENT_QUOTES, 'UTF-8'); ?>"></iframe>
                 </div>
 
                 <p class="wmacs-hidden-note" role="status" data-text="<?php esc_attr_e('The button is hidden on this device.', 'wemake-acs'); ?>"></p>
@@ -169,6 +223,8 @@ function wmacs_preview_html() {
     $title = esc_html__('Sample page', 'wemake-acs');
     $text  = esc_html__('The tools of the panel change this page the same way they change your site.', 'wemake-acs');
     $link  = esc_html__('Sample link', 'wemake-acs');
+    $cta   = esc_html__('Button', 'wemake-acs');
+    $brand = wmacs_brand_link();
 
     wmacs_load_textdomain();
 
@@ -187,9 +243,10 @@ function wmacs_preview_html() {
     return '<!DOCTYPE html><html lang="' . esc_attr($lang) . '" dir="' . $dir . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . '</title>'
         . '<style>' . $files['css/widget.css'] . '</style><style id="wmacs-modes">' . $files['css/modes.css'] . '</style><style>' . $files['css/preview.css'] . '</style></head><body>'
-        . '<header><b>' . $title . '</b><nav><a href="#">' . $link . '</a><a href="#">' . $link . '</a></nav></header>'
+        . '<header><b class="name"><i></i>' . $title . '</b><nav><a href="#">' . $link . '</a><a href="#">' . $link . '</a><a href="#">' . $link . '</a></nav><a class="cta" href="#">' . $cta . '</a></header>'
         . '<main><h1>' . $title . '</h1><p>' . $text . ' <a href="#">' . $link . '</a></p><div class="picture"><i></i></div>'
-        . '<div class="columns"><section><h2>' . $title . '</h2><p>' . $text . '</p></section><section><h2>' . $title . '</h2><p>' . $text . '</p></section></div></main>'
+        . '<div class="columns"><section><h2>' . $title . '</h2><p>' . $text . '</p></section><section><h2>' . $title . '</h2><p>' . $text . '</p></section><section><h2>' . $title . '</h2><p>' . $text . '</p></section></div></main>'
+        . '<footer><span>&copy; ' . gmdate('Y') . ' ' . $title . '</span>' . $brand . '</footer>'
         . $widget . '<script>' . $files['js/widget.js'] . '</script><script>' . $files['js/preview.js'] . '</script></body></html>';
 
 }
@@ -204,7 +261,7 @@ function wmacs_settings_field($key, $option) {
 
         <div class="wmacs-position" role="radiogroup" aria-labelledby="<?php echo esc_attr($id); ?>">
 
-            <span class="wmacs-position-title" id="<?php echo esc_attr($id); ?>"><?php esc_html_e('Position', 'wemake-acs'); ?></span>
+            <span class="wmacs-label" id="<?php echo esc_attr($id); ?>"><?php esc_html_e('Position', 'wemake-acs'); ?></span>
 
             <div class="wmacs-choices">
                 <?php foreach ($option['options'] as $choice => $title) { ?>

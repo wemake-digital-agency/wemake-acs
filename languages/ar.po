@@ -79,8 +79,20 @@ msgstr "تغيّر أدوات اللوحة هذه الصفحة كما تغيّر
 msgid "Sample link"
 msgstr "رابط تجريبي"
 
-msgid "Default colors"
-msgstr "الألوان الافتراضية"
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Green"
+msgstr "أخضر"
+
+msgid "Black and white"
+msgstr "أبيض وأسود"
+
+msgid "Ready-made colors"
+msgstr "ألوان جاهزة"
 
 msgid "Hard to read: the contrast of \"%1$s\" and \"%2$s\" is %3$s, at least %4$s is needed."
 msgstr "صعب القراءة: التباين بين \"%1$s\" و\"%2$s\" هو %3$s، والمطلوب %4$s على الأقل."
