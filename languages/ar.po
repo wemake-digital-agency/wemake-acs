@@ -70,11 +70,11 @@ msgstr "الزر مخفي على هذا الجهاز."
 msgid "Everything here can be clicked. Visitors see the changes only after you save them."
 msgstr "يمكن النقر على كل شيء هنا. لن يرى الزوار التغييرات إلا بعد حفظها."
 
-msgid "Sample page"
-msgstr "صفحة تجريبية"
+msgid "Demo text"
+msgstr "نص تجريبي"
 
-msgid "The tools of the panel change this page the same way they change your site."
-msgstr "تغيّر أدوات اللوحة هذه الصفحة كما تغيّر موقعك."
+msgid "Your website will be here. What you try here does not change it."
+msgstr "هنا سيظهر موقعك. ما تجربه هنا لا يغيّره."
 
 msgid "Sample link"
 msgstr "رابط تجريبي"

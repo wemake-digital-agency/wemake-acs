@@ -2,6 +2,16 @@
 
 Newest on top. Never delete an entry; mark replaced ones `Status: superseded by <date> <title>`.
 
+## 2026-12-30 - Only three colors in the settings
+
+Decided by: Lev (call of 2026-12-30), approved by Vitalii
+Context: The settings page let an admin choose five colors one by one.
+Decision: The button, its icon and the tools have a color field. The popup and its text don't: they change only together, with a ready-made set.
+Why: With any color of the popup and the text the panel can become ugly and unreadable, and it is the one place on the site that has to be accessible.
+Affects: `hidden` on `popup_color` and `text_color` in `wmacs_get_options()`. Both are still saved, as hidden fields, so sites that chose their own colors before keep them and the sets can change them. The sample page of the preview says "Demo text", so nobody thinks that the site itself changes.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-12-30 - The plugin must not change or slow down a site
 
 Decided by: Vitalii

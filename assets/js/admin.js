@@ -28,6 +28,15 @@
         // there it is 18% darker (--wmacs-fill in widget.css)
         pairs = [["icon_color", "button_color", 4.5, 0.82], ["text_color", "popup_color", 4.5, 1], ["link_color", "popup_color", 4.5, 1]];
 
+    // The colors of the popup and its text have no field of their own, only a hidden one
+    function title(input) {
+        return input.getAttribute("data-name") || input.parentNode.textContent.trim();
+    }
+
+    function isHex(input) {
+        return /^#[0-9a-f]{6}$/i.test(input.value);
+    }
+
     function luminance(hex, shade) {
         return [1, 3, 5].reduce(function (sum, at, i) {
             var v = parseInt(hex.substr(at, 2), 16) * shade / 255;
@@ -41,7 +50,7 @@
         pairs.forEach(function (pair) {
             var a = field(pair[0]), b = field(pair[1]);
 
-            if (a.type !== "color" || b.type !== "color") return;
+            if (!isHex(a) || !isHex(b)) return;
 
             var l = [luminance(a.value, 1), luminance(b.value, pair[3])],
                 ratio = (Math.max(l[0], l[1]) + 0.05) / (Math.min(l[0], l[1]) + 0.05);
@@ -49,8 +58,8 @@
             if (ratio >= pair[2]) return;
 
             lines.push(note.getAttribute("data-text")
-                .replace("%1$s", a.parentNode.textContent.trim())
-                .replace("%2$s", b.parentNode.textContent.trim())
+                .replace("%1$s", title(a))
+                .replace("%2$s", title(b))
                 .replace("%3$s", (Math.floor(ratio * 100) / 100) + ":1")
                 .replace("%4$s", pair[2] + ":1"));
         });
@@ -77,7 +86,7 @@
     templates.forEach(function (template) {
         template.button.addEventListener("click", function () {
             Object.keys(template.colors).forEach(function (name) {
-                field(name).type = "color";
+                if (field(name).type !== "hidden") field(name).type = "color";
                 field(name).value = template.colors[name].toLowerCase();
             });
             changed("");

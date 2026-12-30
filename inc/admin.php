@@ -219,8 +219,8 @@ function wmacs_preview_html() {
 
     // Here the texts are still in the language of the site, like the widget
     $lang  = str_replace('_', '-', get_locale());
-    $title = esc_html__('Sample page', 'wemake-acs');
-    $text  = esc_html__('The tools of the panel change this page the same way they change your site.', 'wemake-acs');
+    $title = esc_html__('Demo text', 'wemake-acs');
+    $text  = esc_html__('Your website will be here. What you try here does not change it.', 'wemake-acs');
     $link  = esc_html__('Sample link', 'wemake-acs');
     $cta   = esc_html__('Button', 'wemake-acs');
     $brand = wmacs_brand_link();
@@ -307,7 +307,13 @@ function wmacs_settings_field($key, $option) {
         if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', $value, $m)) $value = '#' . $m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3];
 
         $type = preg_match('/^#[0-9a-f]{6}$/i', $value) ? 'color' : 'text';
-        $vars = wmacs_color_vars(); ?>
+        $vars = wmacs_color_vars();
+
+        if (!empty($option['hidden'])) { ?>
+
+        <input type="hidden" name="<?php echo esc_attr($key); ?>" value="<?php echo esc_attr($value); ?>" data-name="<?php echo esc_attr($option['title']); ?>" data-default="<?php echo esc_attr($option['default']); ?>" data-vars="<?php echo esc_attr(implode(' ', $vars[$key])); ?>">
+
+        <?php return; } ?>
 
         <label class="wmacs-field wmacs-field-color" for="<?php echo esc_attr($id); ?>">
             <input type="<?php echo esc_attr($type); ?>" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="<?php echo esc_attr($value); ?>" data-default="<?php echo esc_attr($option['default']); ?>" data-vars="<?php echo esc_attr(implode(' ', $vars[$key])); ?>">

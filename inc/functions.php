@@ -73,8 +73,9 @@ function wmacs_get_options() {
 
         'button_color'       => array('group' => 'style', 'type' => 'color', 'default' => '#116FFF', 'title' => __('Button', 'wemake-acs')),
         'icon_color'         => array('group' => 'style', 'type' => 'color', 'default' => '#FFFFFF', 'title' => __('Icon', 'wemake-acs')),
-        'popup_color'        => array('group' => 'style', 'type' => 'color', 'default' => '#FFFFFF', 'title' => __('Popup', 'wemake-acs')),
-        'text_color'         => array('group' => 'style', 'type' => 'color', 'default' => '#1B2333', 'title' => __('Text', 'wemake-acs')),
+        // Set only together, by the ready-made colors: chosen one by one they can make the panel unreadable
+        'popup_color'        => array('hidden' => 1, 'group' => 'style', 'type' => 'color', 'default' => '#FFFFFF', 'title' => __('Popup', 'wemake-acs')),
+        'text_color'         => array('hidden' => 1, 'group' => 'style', 'type' => 'color', 'default' => '#1B2333', 'title' => __('Text', 'wemake-acs')),
         'link_color'         => array('group' => 'style', 'type' => 'color', 'default' => '#0A5CDB', 'title' => __('Tools', 'wemake-acs')),
 
         'show_for_pc'        => array('group' => 'pc', 'type' => 'checkbox', 'default' => 1, 'title' => __('Show the button', 'wemake-acs')),

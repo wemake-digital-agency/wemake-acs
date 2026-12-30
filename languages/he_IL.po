@@ -70,11 +70,11 @@ msgstr "הכפתור מוסתר במכשיר הזה."
 msgid "Everything here can be clicked. Visitors see the changes only after you save them."
 msgstr "אפשר ללחוץ כאן על הכול. המבקרים יראו את השינויים רק אחרי השמירה."
 
-msgid "Sample page"
-msgstr "עמוד לדוגמה"
+msgid "Demo text"
+msgstr "טקסט הדגמה"
 
-msgid "The tools of the panel change this page the same way they change your site."
-msgstr "הכלים בחלונית משנים את העמוד הזה כמו שהם משנים את האתר שלכם."
+msgid "Your website will be here. What you try here does not change it."
+msgstr "כאן יופיע האתר שלכם. מה שתנסו כאן לא ישנה אותו."
 
 msgid "Sample link"
 msgstr "קישור לדוגמה"
