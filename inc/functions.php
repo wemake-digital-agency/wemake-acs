@@ -13,10 +13,13 @@ function wmacs_load_textdomain($locale = '') {
 
     if (!$locale) $locale = is_admin() && function_exists('get_user_locale') ? get_user_locale() : get_locale();
 
-    if ($loaded === $locale) return;
+    $file = wmacs_get_translation($locale);
+
+    // Contact Form 7 switches the language while it shows a form in another one, and WordPress then unloads
+    // the translations of all plugins. So check that ours is still there
+    if ($loaded === $locale && (!$file || is_textdomain_loaded(WMACS_PLUGIN_SLUG))) return;
 
     $loaded = $locale;
-    $file   = wmacs_get_translation($locale);
 
     unload_textdomain(WMACS_PLUGIN_SLUG);
 
