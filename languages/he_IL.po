@@ -22,32 +22,14 @@ msgstr "שמירת שינויים"
 msgid "Tools"
 msgstr "כלים"
 
-msgid "Style"
-msgstr "סגנון"
-
-msgid "Visibility"
-msgstr "נראות"
-
-msgid "Position (PC)"
-msgstr "מיקום מחשבים (PC)"
-
-msgid "Position (Mobile)"
-msgstr "מיקום בניידים (Mobile)"
-
-msgid "Show for PC"
-msgstr "להציג בדסקטופ"
-
-msgid "Show for mobile devices"
-msgstr "להציג במובייל"
-
 msgid "Top"
-msgstr "להציג בחלק העליון"
+msgstr "למעלה"
 
 msgid "Middle"
-msgstr "להציג במרכז העמוד"
+msgstr "באמצע"
 
 msgid "Bottom"
-msgstr "להציג בחלק התחתון"
+msgstr "למטה"
 
 msgid "Button"
 msgstr "כפתור"
@@ -60,6 +42,42 @@ msgstr "חלון קופץ"
 
 msgid "Text"
 msgstr "טקסט"
+
+msgid "Colors"
+msgstr "צבעים"
+
+msgid "Computer"
+msgstr "מחשב"
+
+msgid "Phone"
+msgstr "טלפון"
+
+msgid "Position"
+msgstr "מיקום"
+
+msgid "Show the button"
+msgstr "הצגת הכפתור"
+
+msgid "There are unsaved changes"
+msgstr "יש שינויים שלא נשמרו"
+
+msgid "Preview"
+msgstr "תצוגה מקדימה"
+
+msgid "The button is hidden on this device."
+msgstr "הכפתור מוסתר במכשיר הזה."
+
+msgid "Everything here can be clicked. Visitors see the changes only after you save them."
+msgstr "אפשר ללחוץ כאן על הכול. המבקרים יראו את השינויים רק אחרי השמירה."
+
+msgid "Sample page"
+msgstr "עמוד לדוגמה"
+
+msgid "The tools of the panel change this page the same way they change your site."
+msgstr "הכלים בחלונית משנים את העמוד הזה כמו שהם משנים את האתר שלכם."
+
+msgid "Sample link"
+msgstr "קישור לדוגמה"
 
 msgid "Default colors"
 msgstr "צבעי ברירת מחדל"

@@ -5,13 +5,13 @@ if (!defined('WMACS_ABSPATH')) exit;
 /**
  * Loads the translation for the language of the current screen: the admin's language in wp-admin,
  * the site language on the front end. The widget calls it again, because a multilingual plugin
- * can choose the language of the page later than "init".
+ * can choose the language of the page later than "init". The preview in wp-admin asks for the site language.
  */
-function wmacs_load_textdomain() {
+function wmacs_load_textdomain($locale = '') {
 
     static $loaded = null;
 
-    $locale = is_admin() && function_exists('get_user_locale') ? get_user_locale() : get_locale();
+    if (!$locale) $locale = is_admin() && function_exists('get_user_locale') ? get_user_locale() : get_locale();
 
     if ($loaded === $locale) return;
 
@@ -74,11 +74,11 @@ function wmacs_get_options() {
         'text_color'         => array('group' => 'style', 'type' => 'color', 'default' => '#1B2333', 'title' => __('Text', 'wemake-acs')),
         'link_color'         => array('group' => 'style', 'type' => 'color', 'default' => '#0A5CDB', 'title' => __('Tools', 'wemake-acs')),
 
-        'show_for_pc'        => array('group' => 'visibility', 'type' => 'checkbox', 'default' => 1, 'title' => __('Show for PC', 'wemake-acs')),
-        'show_for_mob'       => array('group' => 'visibility', 'type' => 'checkbox', 'default' => 1, 'title' => __('Show for mobile devices', 'wemake-acs')),
+        'show_for_pc'        => array('group' => 'pc', 'type' => 'checkbox', 'default' => 1, 'title' => __('Show the button', 'wemake-acs')),
+        'show_for_mob'       => array('group' => 'mob', 'type' => 'checkbox', 'default' => 1, 'title' => __('Show the button', 'wemake-acs')),
 
-        'position_pc'        => array('group' => 'position_pc', 'type' => 'radio', 'default' => 'top', 'options' => $positions),
-        'position_mob'       => array('group' => 'position_mob', 'type' => 'radio', 'default' => 'top', 'options' => $positions),
+        'position_pc'        => array('group' => 'pc', 'type' => 'radio', 'default' => 'top', 'options' => $positions),
+        'position_mob'       => array('group' => 'mob', 'type' => 'radio', 'default' => 'top', 'options' => $positions),
     );
 
 }

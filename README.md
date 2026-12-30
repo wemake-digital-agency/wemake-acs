@@ -21,7 +21,7 @@ No build step, no libraries: edit the files directly.
 
 - `inc/functions.php` - the list of settings with defaults (`wmacs_get_options()`), stored as options `wmacs_<key>`; what
   runs once after an update (`wmacs_after_update()`: clears page caches).
-- `inc/frontend.php` - the button and the panel, the SVG icons, custom colors as CSS variables (`--wmacs-*`).
+- `inc/frontend.php` - what a site gets: styles, script, custom colors as CSS variables (`--wmacs-*`), exclusions for WP Rocket.
 - `assets/js/widget.js` - the panel and the tools. The choice is kept in the visitor's localStorage (`wmacs`); every
   tool is a class `wm-plg-acs-<action>` on `<html>`. Enlarged elements keep their original inline sizes in
   `data-wmacs-size`; `data-wmacs-blank`, `-plain` and `-bar` mark what the contrast modes must treat in a special way.
@@ -31,12 +31,14 @@ No build step, no libraries: edit the files directly.
   loads it for a visitor with a saved choice. No `@font-face` here: a font rule that comes later moves the text.
 - `assets/css/wemake-acs.css`, `assets/js/wemake-acs.js` - almost empty, the names from before 1.64. Keep them: some themes
   link the old style by hand, and pages cached before the update ask for both.
+- `inc/widget.php` - HTML of the button and the panel, icons, color variables: for the front end and for the preview.
 - `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
+- `assets/js/preview.js`, `assets/css/preview.css` - the preview on the settings page: a sample page with the real widget in a sandboxed frame, everything inline. It shows what is chosen in the form before it is saved.
 - `languages/` - Hebrew (`he_IL`), Russian (`ru_RU`) and Arabic (`ar`), `.po` and `.mo`. Another locale of the same
   language uses the same file (`wmacs_get_translation()`), other languages show English texts. A new text goes into all
   three `.po` files; compile the `.mo` after that.
 
-A new tool: a setting in `wmacs_get_options()` (group `tools`), its action in `$tools` and an icon in `inc/frontend.php`,
+A new tool: a setting in `wmacs_get_options()` (group `tools`), its action in `wmacs_get_tools()` and an icon in `inc/widget.php`,
 the rules for `html.wm-plg-acs-<action>` in `modes.css`. With `'since' => '<version>'` it is on also on sites that already saved their settings.
 
 "Stop animations" stops CSS animations and transitions, videos that play by themselves, Owl Carousel, Slick, Swiper,

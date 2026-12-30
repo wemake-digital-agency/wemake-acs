@@ -1,0 +1,95 @@
+/* Wemake Accessibility - the sample page in the preview (settings page). The widget itself is not styled here */
+
+body {
+    margin: 0;
+    background: #fff;
+    color: #2b3340;
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 32px;
+    border-bottom: 1px solid #e3e7ee;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+}
+
+main {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 28px 32px;
+}
+
+h1 {
+    margin: 0 0 10px;
+    font-size: 36px;
+    line-height: 1.2;
+}
+
+h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+p {
+    margin: 0 0 20px;
+}
+
+a {
+    color: #7a3fb8;
+}
+
+.picture {
+    height: 190px;
+    margin-bottom: 24px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #ffb25e, #ff6f91 50%, #845ec2);
+}
+
+.picture i {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .75);
+    animation: wmacs-sample 6s ease-in-out infinite alternate;
+}
+
+/* Something for "Stop animations" to stop */
+
+@keyframes wmacs-sample {
+    from { transform: translate(24px, 100px); }
+    to { transform: translate(200px, 30px); }
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+}
+
+@media (max-width: 768px) {
+    header,
+    main {
+        padding-inline: 20px;
+    }
+
+    .columns {
+        display: block;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .picture i {
+        animation: none;
+        transform: translate(24px, 100px);
+    }
+}

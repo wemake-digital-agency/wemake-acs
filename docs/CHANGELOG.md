@@ -6,7 +6,7 @@ Versions before 1.62.1 have no entries here; see the git history.
 ## 2026-12-29 - 1.64: own widget, new design (not released yet)
 
 What:
-- New button and panel (`inc/frontend.php`, `assets/css/widget.css`). Everything works from the keyboard: real buttons with names and pressed states, Esc closes, focus returns to the button, the closed panel is out of the Tab order. The "Powered by" link to www.wemake.co.il stays and has a text name now (it was an SVG without one).
+- New button and panel (`inc/widget.php`, `assets/css/widget.css`). Everything works from the keyboard: real buttons with names and pressed states, Esc closes, focus returns to the button, the closed panel is out of the Tab order. The "Powered by" link to www.wemake.co.il stays and has a text name now (it was an SVG without one).
 - The button is a tab at the screen edge (48x56 px) with curved edges and a soft shadow, without an outline. On a background of exactly the button's color only the shadow and the icon show it: change the button color there.
 - New script without jQuery (`assets/js/widget.js`). Text size 100-200% is measured from the original size (nested em sizes were enlarged twice), without the theme's transitions: a size read in the middle of one made the text grow with every click; text that the page adds later (a mini cart, "load more") gets the size and the colors too; the choice is kept in localStorage between visits and applied in `<head>`, so pages don't flash.
 - Display modes rewritten: classes are on `<html>` (they were on `<body>`), grayscale and reverse contrast are one filter on `<html>`, icon fonts survive "Readable font", and very heavy headings get Arial Bold in it (Arial Black has no Hebrew). The contrast modes keep menu buttons, icons and picture banners visible.
@@ -15,6 +15,7 @@ What:
 - The panel and the settings page are also in Russian and Arabic. On a site with Polylang the panel follows the language of the page. The Arabic texts were not checked by a native speaker yet.
 - The script no longer takes all links of Owl Carousel and bxSlider out of the Tab order, only the copies of slides.
 - Removed: bundled jQuery 3.4.1, the Spectrum color picker, the Ploni and icon fonts, Sass sources (the CSS is edited directly), unused functions with a developer's IP address. Icons and cursors are drawn for the plugin.
+- Settings page: live preview with the real button and panel, for a computer and a phone, before anything is saved; switches with the icons of the tools; visibility and position of a device in one card; the save button stays in view and says when there are unsaved changes.
 - Settings page: WordPress look, the browser's color field, a warning about colors with too little contrast. Opening the page no longer writes settings (it used to turn the widget off on mobile).
 - Colors: a site whose five stored colors are the old defaults gets the new defaults; chosen colors stay. As before, "Tools" colors only the icons and the statement link; what is switched on has the color of the button.
 - The first request after an update clears the page cache (WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, Wemake Cache). WP Rocket: the script is not delayed and "Remove unused CSS" leaves the plugin's styles alone.

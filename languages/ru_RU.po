@@ -22,24 +22,6 @@ msgstr "Сохранить настройки"
 msgid "Tools"
 msgstr "Инструменты"
 
-msgid "Style"
-msgstr "Стиль"
-
-msgid "Visibility"
-msgstr "Видимость"
-
-msgid "Position (PC)"
-msgstr "Положение (компьютер)"
-
-msgid "Position (Mobile)"
-msgstr "Положение (мобильные)"
-
-msgid "Show for PC"
-msgstr "Показывать на компьютерах"
-
-msgid "Show for mobile devices"
-msgstr "Показывать на мобильных"
-
 msgid "Top"
 msgstr "Сверху"
 
@@ -60,6 +42,42 @@ msgstr "Окно"
 
 msgid "Text"
 msgstr "Текст"
+
+msgid "Colors"
+msgstr "Цвета"
+
+msgid "Computer"
+msgstr "Компьютер"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Position"
+msgstr "Положение"
+
+msgid "Show the button"
+msgstr "Показывать кнопку"
+
+msgid "There are unsaved changes"
+msgstr "Есть несохранённые изменения"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "The button is hidden on this device."
+msgstr "На этом устройстве кнопка скрыта."
+
+msgid "Everything here can be clicked. Visitors see the changes only after you save them."
+msgstr "Здесь всё можно нажимать. Посетители увидят изменения только после сохранения."
+
+msgid "Sample page"
+msgstr "Пример страницы"
+
+msgid "The tools of the panel change this page the same way they change your site."
+msgstr "Инструменты панели меняют эту страницу так же, как ваш сайт."
+
+msgid "Sample link"
+msgstr "Пример ссылки"
 
 msgid "Default colors"
 msgstr "Цвета по умолчанию"

@@ -22,24 +22,6 @@ msgstr "حفظ الإعدادات"
 msgid "Tools"
 msgstr "الأدوات"
 
-msgid "Style"
-msgstr "المظهر"
-
-msgid "Visibility"
-msgstr "الظهور"
-
-msgid "Position (PC)"
-msgstr "الموضع (الكمبيوتر)"
-
-msgid "Position (Mobile)"
-msgstr "الموضع (الهاتف المحمول)"
-
-msgid "Show for PC"
-msgstr "العرض على أجهزة الكمبيوتر"
-
-msgid "Show for mobile devices"
-msgstr "العرض على الأجهزة المحمولة"
-
 msgid "Top"
 msgstr "أعلى"
 
@@ -60,6 +42,42 @@ msgstr "النافذة"
 
 msgid "Text"
 msgstr "النص"
+
+msgid "Colors"
+msgstr "الألوان"
+
+msgid "Computer"
+msgstr "الكمبيوتر"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Position"
+msgstr "الموضع"
+
+msgid "Show the button"
+msgstr "إظهار الزر"
+
+msgid "There are unsaved changes"
+msgstr "توجد تغييرات غير محفوظة"
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "The button is hidden on this device."
+msgstr "الزر مخفي على هذا الجهاز."
+
+msgid "Everything here can be clicked. Visitors see the changes only after you save them."
+msgstr "يمكن النقر على كل شيء هنا. لن يرى الزوار التغييرات إلا بعد حفظها."
+
+msgid "Sample page"
+msgstr "صفحة تجريبية"
+
+msgid "The tools of the panel change this page the same way they change your site."
+msgstr "تغيّر أدوات اللوحة هذه الصفحة كما تغيّر موقعك."
+
+msgid "Sample link"
+msgstr "رابط تجريبي"
 
 msgid "Default colors"
 msgstr "الألوان الافتراضية"

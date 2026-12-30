@@ -2,6 +2,8 @@
 
 if (!defined('WMACS_ABSPATH')) exit;
 
+require_once(WMACS_ABSPATH . '/inc/widget.php');
+
 
 // Settings page
 
@@ -64,15 +66,15 @@ function wmacs_plugin_settings_page() {
     if ($saved) wmacs_save_options();
 
     $groups = array(
-        'tools'        => __('Tools', 'wemake-acs'),
-        'statement'    => __('Accessibility statement', 'wemake-acs'),
-        'style'        => __('Style', 'wemake-acs'),
-        'visibility'   => __('Visibility', 'wemake-acs'),
-        'position_pc'  => __('Position (PC)', 'wemake-acs'),
-        'position_mob' => __('Position (Mobile)', 'wemake-acs'),
+        'tools'     => __('Tools', 'wemake-acs'),
+        'style'     => __('Colors', 'wemake-acs'),
+        'pc'        => __('Computer', 'wemake-acs'),
+        'mob'       => __('Phone', 'wemake-acs'),
+        'statement' => __('Accessibility statement', 'wemake-acs'),
     );
 
     $options = wmacs_get_options();
+    $preview = wmacs_preview_html();
 
     ?>
     <div class="wrap wmacs-wrap">
@@ -83,44 +85,112 @@ function wmacs_plugin_settings_page() {
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Settings successfully changed', 'wemake-acs'); ?></p></div>
         <?php } ?>
 
-        <form method="post" action="" class="wmacs-form">
+        <div class="wmacs-layout">
 
-            <input type="hidden" name="wmacs_update_options" value="1">
-            <?php wp_nonce_field('wmacs_update_options', 'wmacs_nonce'); ?>
+            <form method="post" action="" class="wmacs-form">
 
-            <?php foreach ($groups as $group => $title) { ?>
+                <input type="hidden" name="wmacs_update_options" value="1">
+                <?php wp_nonce_field('wmacs_update_options', 'wmacs_nonce'); ?>
 
-                <fieldset class="wmacs-card wmacs-card-<?php echo esc_attr($group); ?>">
+                <?php foreach ($groups as $group => $title) { ?>
 
-                    <legend><?php echo esc_html($title); ?></legend>
+                    <fieldset class="wmacs-card wmacs-card-<?php echo esc_attr($group); ?>">
 
-                    <div class="wmacs-fields">
-                        <?php
-                        foreach ($options as $key => $option) {
-                            if ($option['group'] === $group) wmacs_settings_field($key, $option);
-                        }
-                        ?>
+                        <legend><?php echo esc_html($title); ?></legend>
+
+                        <div class="wmacs-fields">
+                            <?php
+                            foreach ($options as $key => $option) {
+                                if ($option['group'] === $group) wmacs_settings_field($key, $option);
+                            }
+                            ?>
+                        </div>
+
+                        <?php if ($group == 'statement') { ?>
+                            <p class="description"><?php esc_html_e('The panel shows a link to this page. Without a page there is no link.', 'wemake-acs'); ?></p>
+                        <?php } ?>
+
+                        <?php if ($group == 'style') { ?>
+                            <p class="wmacs-contrast" role="status"
+                               data-text="<?php esc_attr_e('Hard to read: the contrast of "%1$s" and "%2$s" is %3$s, at least %4$s is needed.', 'wemake-acs'); ?>"></p>
+                            <button type="button" class="button wmacs-default-colors"><?php esc_html_e('Default colors', 'wemake-acs'); ?></button>
+                        <?php } ?>
+
+                    </fieldset>
+
+                <?php } ?>
+
+                <div class="wmacs-save">
+                    <button type="submit" class="button button-primary button-hero"><?php esc_html_e('Save settings', 'wemake-acs'); ?></button>
+                    <span class="wmacs-unsaved" role="status" data-text="<?php esc_attr_e('There are unsaved changes', 'wemake-acs'); ?>"></span>
+                </div>
+
+            </form>
+
+            <section class="wmacs-preview" aria-labelledby="wmacs-preview-title" hidden>
+
+                <div class="wmacs-preview-head">
+                    <h2 id="wmacs-preview-title"><?php esc_html_e('Preview', 'wemake-acs'); ?></h2>
+                    <div class="wmacs-devices" role="group" aria-labelledby="wmacs-preview-title">
+                        <button type="button" data-device="pc" aria-pressed="true"><?php esc_html_e('Computer', 'wemake-acs'); ?></button>
+                        <button type="button" data-device="mob" aria-pressed="false"><?php esc_html_e('Phone', 'wemake-acs'); ?></button>
                     </div>
+                </div>
 
-                    <?php if ($group == 'statement') { ?>
-                        <p class="description"><?php esc_html_e('The panel shows a link to this page. Without a page there is no link.', 'wemake-acs'); ?></p>
-                    <?php } ?>
+                <div class="wmacs-stage">
+                    <?php // Not allow-same-origin: what an admin tries here must not get into the saved choice for the site itself ?>
+                    <iframe title="<?php esc_attr_e('Preview', 'wemake-acs'); ?>" sandbox="allow-scripts" data-html="<?php echo htmlspecialchars($preview, ENT_QUOTES, 'UTF-8'); ?>"></iframe>
+                </div>
 
-                    <?php if ($group == 'style') { ?>
-                        <p class="wmacs-contrast" role="status"
-                           data-text="<?php esc_attr_e('Hard to read: the contrast of "%1$s" and "%2$s" is %3$s, at least %4$s is needed.', 'wemake-acs'); ?>"></p>
-                        <button type="button" class="button wmacs-default-colors"><?php esc_html_e('Default colors', 'wemake-acs'); ?></button>
-                    <?php } ?>
+                <p class="wmacs-hidden-note" role="status" data-text="<?php esc_attr_e('The button is hidden on this device.', 'wemake-acs'); ?>"></p>
+                <p class="description"><?php esc_html_e('Everything here can be clicked. Visitors see the changes only after you save them.', 'wemake-acs'); ?></p>
 
-                </fieldset>
+            </section>
 
-            <?php } ?>
-
-            <button type="submit" class="button button-primary button-hero"><?php esc_html_e('Save settings', 'wemake-acs'); ?></button>
-
-        </form>
+        </div>
     </div>
     <?php
+
+}
+
+
+/**
+ * The document of the preview: a small sample page with the real widget. Styles and scripts are inside it, so it needs
+ * no requests. assets/js/admin.js tells assets/js/preview.js what is chosen in the form.
+ */
+function wmacs_preview_html() {
+
+    ob_start();
+    wmacs_frontend(true);
+    $widget = ob_get_clean();
+
+    // Here the texts are still in the language of the site, like the widget
+    $lang  = str_replace('_', '-', get_locale());
+    $title = esc_html__('Sample page', 'wemake-acs');
+    $text  = esc_html__('The tools of the panel change this page the same way they change your site.', 'wemake-acs');
+    $link  = esc_html__('Sample link', 'wemake-acs');
+
+    wmacs_load_textdomain();
+
+    $files = array();
+
+    foreach (array('css/widget.css', 'css/modes.css', 'css/preview.css', 'js/widget.js', 'js/preview.js') as $file) {
+        $files[$file] = (string) file_get_contents(WMACS_ABSPATH . '/assets/' . $file);
+    }
+
+    // The frame has no address, so the paths of the cursors have to be full
+    $files['css/modes.css'] = str_replace('../img/', WMACS_URI . '/assets/img/', $files['css/modes.css']);
+
+    // Not is_rtl(): in wp-admin that is the direction of the admin's language
+    $dir = preg_match('/^(he|iw|ar|fa|ur)\b/i', $lang) ? 'rtl' : 'ltr';
+
+    return '<!DOCTYPE html><html lang="' . esc_attr($lang) . '" dir="' . $dir . '"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . '</title>'
+        . '<style>' . $files['css/widget.css'] . '</style><style id="wmacs-modes">' . $files['css/modes.css'] . '</style><style>' . $files['css/preview.css'] . '</style></head><body>'
+        . '<header><b>' . $title . '</b><nav><a href="#">' . $link . '</a><a href="#">' . $link . '</a></nav></header>'
+        . '<main><h1>' . $title . '</h1><p>' . $text . ' <a href="#">' . $link . '</a></p><div class="picture"><i></i></div>'
+        . '<div class="columns"><section><h2>' . $title . '</h2><p>' . $text . '</p></section><section><h2>' . $title . '</h2><p>' . $text . '</p></section></div></main>'
+        . $widget . '<script>' . $files['js/widget.js'] . '</script><script>' . $files['js/preview.js'] . '</script></body></html>';
 
 }
 
@@ -130,18 +200,26 @@ function wmacs_settings_field($key, $option) {
     $id    = 'wmacs-' . str_replace('_', '-', $key);
     $value = wmacs_get_option($key);
 
-    if ($option['type'] == 'radio') {
+    if ($option['type'] == 'radio') { ?>
 
-        foreach ($option['options'] as $choice => $title) { ?>
-            <label class="wmacs-field" for="<?php echo esc_attr($id . '-' . $choice); ?>">
-                <input type="radio" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id . '-' . $choice); ?>" value="<?php echo esc_attr($choice); ?>"<?php checked($value, $choice); ?>>
-                <?php echo esc_html($title); ?>
-            </label>
-        <?php }
+        <div class="wmacs-position" role="radiogroup" aria-labelledby="<?php echo esc_attr($id); ?>">
 
-    } elseif ($option['type'] == 'page') { ?>
+            <span class="wmacs-position-title" id="<?php echo esc_attr($id); ?>"><?php esc_html_e('Position', 'wemake-acs'); ?></span>
 
-        <label class="wmacs-field" for="<?php echo esc_attr($id); ?>">
+            <div class="wmacs-choices">
+                <?php foreach ($option['options'] as $choice => $title) { ?>
+                    <label class="wmacs-choice" for="<?php echo esc_attr($id . '-' . $choice); ?>">
+                        <input type="radio" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id . '-' . $choice); ?>" value="<?php echo esc_attr($choice); ?>"<?php checked($value, $choice); ?>>
+                        <span><?php echo esc_html($title); ?></span>
+                    </label>
+                <?php } ?>
+            </div>
+
+        </div>
+
+    <?php } elseif ($option['type'] == 'page') { ?>
+
+        <label class="wmacs-field wmacs-field-page" for="<?php echo esc_attr($id); ?>">
             <?php
             echo esc_html($option['title']);
 
@@ -156,11 +234,14 @@ function wmacs_settings_field($key, $option) {
             ?>
         </label>
 
-    <?php } elseif ($option['type'] == 'checkbox') { ?>
+    <?php } elseif ($option['type'] == 'checkbox') {
 
-        <label class="wmacs-field" for="<?php echo esc_attr($id); ?>">
-            <input type="checkbox" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="1"<?php checked(!empty($value)); ?>>
-            <?php echo esc_html($option['title']); ?>
+        $icons = wmacs_get_tools() + array('increase_text' => 'plus', 'decrease_text' => 'minus'); ?>
+
+        <label class="wmacs-field wmacs-field-switch" for="<?php echo esc_attr($id); ?>">
+            <?php if (isset($icons[$key])) echo wmacs_icon($icons[$key]); ?>
+            <span class="wmacs-name"><?php echo esc_html($option['title']); ?></span>
+            <input type="checkbox" class="wmacs-switch" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="1"<?php checked(!empty($value)); ?>>
         </label>
 
     <?php } else {
@@ -169,11 +250,12 @@ function wmacs_settings_field($key, $option) {
 
         if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', $value, $m)) $value = '#' . $m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3];
 
-        $type = preg_match('/^#[0-9a-f]{6}$/i', $value) ? 'color' : 'text'; ?>
+        $type = preg_match('/^#[0-9a-f]{6}$/i', $value) ? 'color' : 'text';
+        $vars = wmacs_color_vars(); ?>
 
         <label class="wmacs-field wmacs-field-color" for="<?php echo esc_attr($id); ?>">
-            <input type="<?php echo esc_attr($type); ?>" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="<?php echo esc_attr($value); ?>" data-default="<?php echo esc_attr($option['default']); ?>">
-            <span><?php echo esc_html($option['title']); ?></span>
+            <input type="<?php echo esc_attr($type); ?>" name="<?php echo esc_attr($key); ?>" id="<?php echo esc_attr($id); ?>" value="<?php echo esc_attr($value); ?>" data-default="<?php echo esc_attr($option['default']); ?>" data-vars="<?php echo esc_attr(implode(' ', $vars[$key])); ?>">
+            <span class="wmacs-name"><?php echo esc_html($option['title']); ?></span>
         </label>
 
     <?php }
