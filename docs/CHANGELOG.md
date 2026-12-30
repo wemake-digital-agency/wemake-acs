@@ -3,7 +3,7 @@
 Releases and other changes, newest on top. Every entry: What, Why, Verify, Rollback, Task.
 Versions before 1.62.1 have no entries here; see the git history.
 
-## 2026-12-29 - 1.64: own widget, new design (not released yet)
+## 2026-12-30 - 1.64: own widget, new design
 
 What:
 - New button and panel (`inc/widget.php`, `assets/css/widget.css`). Everything works from the keyboard: real buttons with names and pressed states, Esc closes, focus returns to the button, the closed panel is out of the Tab order. The "Powered by" link to www.wemake.co.il stays and has a text name now (it was an SVG without one).
@@ -28,7 +28,7 @@ What:
 - Sites updated from an older version still get jQuery on the front end, because a theme may rely on it (option `wmacs_keep_jquery`); new installs don't.
 - The plugin works from a folder with any name. `release.yml`: no `lib` folder in the zip.
 Why: Decision 2026-12-29 "The plugin is fully our own product".
-Verify: Open a page, Tab to the button, Enter, walk through the panel, Esc. Try each mode and "Reset". Tested on a scratch WordPress 7.0 (PHP 8.3, Hebrew, English, Russian and Arabic) in Chrome: update over 1.63.2 with old settings, new install, renamed folder, every button position, 320 px, 200% zoom, text spacing, axe WCAG A/AA; PHP lint on 7.4 and 8.3; the new files tried on the live pages of a few sites in a local browser. Updated from 1.62 on local copies of three sites (two of them WooCommerce shops) and clicked through with real clicks, 1280 and 375 px, together with the live home pages of five sites. Also in WebKit 27, Firefox (mouse), emulated iPhone 15 and Pixel 7 (touch), the settings page in four languages, with Polylang in four languages (panel and statement link), and updated from an older zip with the WordPress upgrader. Not tested: screen readers, a real iPhone, WP Rocket (cache and "Remove unused CSS"), WPML, PHP 5.6, the update through the update server.
+Verify: Open a page, Tab to the button, Enter, walk through the panel, Esc. Try each mode and "Reset". Tested on a scratch WordPress 7.0 (PHP 8.3, Hebrew, English, Russian and Arabic) in Chrome: update over 1.63.2 with old settings, new install, renamed folder, every button position, 320 px, 200% zoom, text spacing, axe WCAG A/AA; PHP lint on 7.4 and 8.3; the new files tried on the live pages of a few sites in a local browser. Updated from 1.62 on local copies of three sites (two of them WooCommerce shops) and clicked through with real clicks, 1280 and 375 px, together with the live home pages of five sites, and on a QA site behind LiteSpeed Cache. Also in WebKit 27, Firefox (mouse), emulated iPhone 15 and Pixel 7 (touch), the settings page in four languages, with Polylang in four languages (panel and statement link), and updated from an older zip with the WordPress upgrader. Not tested: screen readers, a real iPhone, WP Rocket (cache and "Remove unused CSS"), WPML, PHP 5.6, the update through the update server.
 Rollback: Publish a release with the previous code and a higher version. Options added: `wmacs_version`, `wmacs_keep_jquery`, `wmacs_text_spacing`, `wmacs_stop_motion`, `wmacs_statement_page`; older versions ignore them.
 Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
 
