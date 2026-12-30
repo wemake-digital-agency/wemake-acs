@@ -63,7 +63,7 @@ function wmacs_icon($name) {
         'minus'             => '<path d="M6 12h12"/>',
         'plus'              => '<path d="M6 12h12M12 6v12"/>',
         'contrast'          => '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
-        'contrast-negative' => '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M20.5 3.5l-17 17h13a4 4 0 0 0 4-4z" fill="currentColor"/>',
+        'contrast-negative' => '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M19.33 4.67a4 4 0 0 1 1.17 2.83v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-2.83-1.17z" fill="currentColor"/>',
         'contrast-light'    => '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
         'grayscale'         => '<path d="M12 3.5s6 6.2 6 10.7a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path d="M12 9v11M12 12.5h5.4M12 16.3h5.3"/>',
         'fonts'             => '<path d="M3.5 18.5L8.5 5.5l5 13M5.3 14h6.4"/><circle cx="17.7" cy="15.5" r="3"/><path d="M20.7 12.3v6.2"/>',
