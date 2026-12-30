@@ -188,15 +188,31 @@ html {
 }
 
 .wmacs-wrap .wmacs-field input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
     flex: none;
     width: 44px;
     height: 34px;
     margin: 0;
-    padding: 2px;
+    padding: 3px;
     border: 1px solid #8c8f94;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #fff;
     cursor: pointer;
+}
+
+.wmacs-field input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.wmacs-field input[type="color"]::-webkit-color-swatch {
+    border: 1px solid rgba(0, 0, 0, .25);
+    border-radius: 6px;
+}
+
+.wmacs-field input[type="color"]::-moz-color-swatch {
+    border: 1px solid rgba(0, 0, 0, .25);
+    border-radius: 6px;
 }
 
 .wmacs-wrap .wmacs-field input[type="text"] {
