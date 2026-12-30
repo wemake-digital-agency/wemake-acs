@@ -65,7 +65,7 @@ function wmacs_icon($name) {
         'contrast'          => '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
         'contrast-negative' => '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M19.33 4.67a4 4 0 0 1 1.17 2.83v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-2.83-1.17z" fill="currentColor"/>',
         'contrast-light'    => '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
-        'grayscale'         => '<path d="M12 3.5s6 6.2 6 10.7a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path d="M12 9v11M12 12.5h5.4M12 16.3h5.3"/>',
+        'grayscale'         => '<circle cx="12" cy="7.8" r="4.3"/><circle cx="7.6" cy="15.6" r="4.3" fill="currentColor" fill-opacity=".4"/><circle cx="16.4" cy="15.6" r="4.3" fill="currentColor"/>',
         'fonts'             => '<path d="M3.5 18.5L8.5 5.5l5 13M5.3 14h6.4"/><circle cx="17.7" cy="15.5" r="3"/><path d="M20.7 12.3v6.2"/>',
         'links'             => '<path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7L12 17.7"/>',
         'spacing'           => '<path d="M10.5 6h10M10.5 12h10M10.5 18h10M5 4.5v15M2.8 6.7L5 4.5l2.2 2.2M2.8 17.3L5 19.5l2.2-2.2"/>',
@@ -128,14 +128,21 @@ function wmacs_frontend($preview = false) {
 
             <?php if ($increase || $decrease) { ?>
                 <div class="wm-plg-acs-zoom" role="group" aria-labelledby="wm-plg-acs-zoom-label">
-                    <span class="wm-plg-acs-zoom-label" id="wm-plg-acs-zoom-label"><?php esc_html_e('Text size', 'wemake-acs'); ?></span>
-                    <?php if ($decrease) { ?>
-                        <button type="button" class="wm-plg-acs-step" data-wmacs-action="zoomOut" aria-label="<?php echo esc_attr($options['decrease_text']['title']); ?>"><?php echo wmacs_icon('minus'); ?></button>
-                    <?php } ?>
-                    <span class="wm-plg-acs-zoom-value" role="status">100%</span>
-                    <?php if ($increase) { ?>
-                        <button type="button" class="wm-plg-acs-step" data-wmacs-action="zoomIn" aria-label="<?php echo esc_attr($options['increase_text']['title']); ?>"><?php echo wmacs_icon('plus'); ?></button>
-                    <?php } ?>
+                    <div class="wm-plg-acs-zoom-head">
+                        <span class="wm-plg-acs-zoom-label" id="wm-plg-acs-zoom-label"><?php esc_html_e('Text size', 'wemake-acs'); ?></span>
+                        <span class="wm-plg-acs-zoom-value" role="status">100%</span>
+                    </div>
+                    <div class="wm-plg-acs-zoom-row">
+                        <?php if ($decrease) { ?>
+                            <button type="button" class="wm-plg-acs-step" data-wmacs-action="zoomOut" aria-label="<?php echo esc_attr($options['decrease_text']['title']); ?>"><?php echo wmacs_icon('minus'); ?></button>
+                        <?php } ?>
+                        <?php if ($increase && $decrease) { ?>
+                            <input type="range" class="wm-plg-acs-slider" min="100" max="200" step="5" value="100" aria-labelledby="wm-plg-acs-zoom-label" aria-valuetext="100%" autocomplete="off">
+                        <?php } ?>
+                        <?php if ($increase) { ?>
+                            <button type="button" class="wm-plg-acs-step" data-wmacs-action="zoomIn" aria-label="<?php echo esc_attr($options['increase_text']['title']); ?>"><?php echo wmacs_icon('plus'); ?></button>
+                        <?php } ?>
+                    </div>
                 </div>
             <?php } ?>
 

@@ -5,21 +5,30 @@
     var PREFIX = "wm-plg-acs-",
         STORE = "wmacs",
         SIZE = "data-wmacs-size",
+        // One click on "plus" or "minus", and one step of the slider
         STEP = 20,
+        FINE = 5,
         MAX = 200,
+        // On a page with more elements the panel answers first and the text follows
+        MANY = 3000,
+        // The slider changes the text many times in a row, so for it a page is long earlier
+        MANY_MOVING = 1000,
         // Only one mode of a group can be on
         GROUPS = [["contrast", "contrast-negative", "contrast-light"], ["cursor-w", "cursor-b"]],
         // These change the text, so enlarged text is measured again after them
-        TEXT = ["zoomIn", "zoomOut", "clear", "fonts", "spacing"];
+        TEXT = ["zoomIn", "zoomOut", "zoomTo", "clear", "fonts", "spacing"];
 
     var html = document.documentElement,
-        root, opener, panel,
+        root, opener, panel, slider,
         state = {on: [], zoom: 100},
         held = [],
         userVideos = [],
         lastUserAction = 0,
         watching = false,
         measureStyle,
+        restored = [],
+        waiting = null,
+        settleTimer, changeTimer, resizeTimer,
         motionTimer, videoTimer;
 
     // ---------- Saved choice ----------
@@ -35,7 +44,7 @@
             }
 
             if (saved.zoom > 100 && saved.zoom <= MAX && root.querySelector("[data-wmacs-action='zoomIn'], [data-wmacs-action='zoomOut']")) {
-                state.zoom = Math.round(saved.zoom / STEP) * STEP;
+                state.zoom = Math.round(saved.zoom / FINE) * FINE;
             }
         } catch (e) {
             // The storage is blocked: the choice lasts until the page is closed
@@ -62,7 +71,7 @@
         return false;
     }
 
-    // The original inline sizes are kept on the element: carousels copy their slides, and a copy has to know
+    // The original inline sizes and the measured size are kept on the element: carousels copy their slides, and a copy has to know
     // that its text is already enlarged
     function restoreSize(el) {
         var was = el.getAttribute(SIZE).split("|");
@@ -75,55 +84,72 @@
 
     // Every element with its own text is measured at the original size first and enlarged after that,
     // so sizes set in em are not enlarged twice. Without transitions: a theme that changes sizes smoothly would
-    // give a size from the middle of the change, and the text would grow with every click, also on "minus"
-    function zoom() {
-        var changed = Array.prototype.slice.call(document.querySelectorAll("[" + SIZE + "]"));
+    // give a size from the middle of the change, and the text would grow with every click, also on "minus".
+    // sameText: the text was measured before and nothing changed it since, only the scale is new
+    function zoom(sameText) {
+        var marked = document.querySelectorAll("[" + SIZE + "]");
 
         if (!measureStyle) {
             measureStyle = document.createElement("style");
-            measureStyle.textContent = ["", "::before", "::after"].map(function (part) {
-                return "html.wmacs-measure body *:not(#wemake-plg-acs-frontend *)" + part;
-            }).join(",") + "{transition:none!important}";
+            measureStyle.textContent = "html.wmacs-measure body *,html.wmacs-measure body *::before,html.wmacs-measure body *::after{transition:none!important}";
             document.head.appendChild(measureStyle);
         }
 
         html.classList.add("wmacs-measure");
-        changed.forEach(restoreSize);
-        if (state.zoom > 100) changed = changed.concat(enlarge());
 
-        // Reading a size applies it before transitions are back, also in parts of the page that are not drawn yet
-        changed.forEach(function (el) {
+        if (sameText && marked.length && state.zoom > 100) {
+            marked.forEach(resize);
+        } else {
+            marked.forEach(function (el) {
+                restoreSize(el);
+                restored.push(el);
+            });
+
+            if (state.zoom > 100) enlarge();
+        }
+
+        // Transitions come back after the new sizes are on the screen: every change of this class is one more
+        // calculation of all styles, and the visitor doesn't have to wait for it
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(settle, 60);
+    }
+
+    // Reading a size applies it before transitions are back, also in parts of the page that are not drawn yet
+    function settle() {
+        restored.concat(Array.prototype.slice.call(document.querySelectorAll("[" + SIZE + "]"))).forEach(function (el) {
             return getComputedStyle(el).fontSize;
         });
 
+        restored = [];
         html.classList.remove("wmacs-measure");
     }
 
+    function resize(el) {
+        el.style.setProperty("font-size", (el.getAttribute(SIZE).split("|")[4] * state.zoom / 100).toFixed(2) + "px", "important");
+    }
+
     function enlarge() {
-        var scale = state.zoom / 100,
-            found = [];
+        var found = [];
 
         document.body.querySelectorAll("*:not(script):not(style):not(noscript)").forEach(function (el) {
-            if (root.contains(el) || el.closest("svg") || !(ownText(el) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+            if (!(ownText(el) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) || root.contains(el) || el.closest("svg")) return;
 
             var css = getComputedStyle(el),
                 size = parseFloat(css.fontSize),
                 line = parseFloat(css.lineHeight);
 
-            if (size) found.push({el: el, size: size * scale, line: line ? line / size : 0});
+            if (size) found.push({el: el, size: size, line: line ? line / size : 0});
         });
 
-        return found.map(function (item) {
+        found.forEach(function (item) {
             var style = item.el.style;
 
             item.el.setAttribute(SIZE, ["font-size", "line-height"].map(function (name) {
                 return style.getPropertyValue(name) + "|" + style.getPropertyPriority(name);
-            }).join("|"));
+            }).concat(item.size).join("|"));
 
-            style.setProperty("font-size", item.size.toFixed(2) + "px", "important");
+            resize(item.el);
             if (item.line) style.setProperty("line-height", item.line.toFixed(3), "important");
-
-            return item.el;
         });
     }
 
@@ -272,7 +298,7 @@
 
         link.wmacsWaits = true;
         link.addEventListener("load", function () {
-            if (state.zoom > 100) zoom();
+            if (state.zoom > 100 && (isOn("fonts") || isOn("spacing"))) zoom();
             if (state.on.length) pageChanged();
         });
     }
@@ -338,17 +364,21 @@
         return state.on.indexOf(action) >= 0;
     }
 
+    function showButtons() {
+        root.querySelectorAll(".wm-plg-acs-link-item").forEach(function (button) {
+            button.setAttribute("aria-pressed", isOn(button.getAttribute("data-wmacs-action")) ? "true" : "false");
+        });
+    }
+
     // The classes are on <html>. Before version 1.64 they were on <body>: styles of an old version left in a cache
     // must not work together with the new ones
     function showModes() {
         markBlank();
 
         root.querySelectorAll(".wm-plg-acs-link-item").forEach(function (button) {
-            var action = button.getAttribute("data-wmacs-action"),
-                on = isOn(action);
+            var action = button.getAttribute("data-wmacs-action");
 
-            button.setAttribute("aria-pressed", on ? "true" : "false");
-            html.classList.toggle(PREFIX + action, on);
+            html.classList.toggle(PREFIX + action, isOn(action));
         });
     }
 
@@ -357,23 +387,41 @@
             less = root.querySelector("[data-wmacs-action='zoomOut']"),
             more = root.querySelector("[data-wmacs-action='zoomIn']");
 
-        if (value && value.textContent !== state.zoom + "%") value.textContent = state.zoom + "%";
+        if (value && value.textContent !== state.zoom + "%") {
+            // A screen reader reads the slider itself
+            value.setAttribute("aria-live", slider && document.activeElement === slider ? "off" : "polite");
+            value.textContent = state.zoom + "%";
+        }
+
+        if (slider) {
+            slider.value = state.zoom;
+            slider.setAttribute("aria-valuetext", state.zoom + "%");
+            slider.style.setProperty("--wmacs-level", (state.zoom - 100) / (MAX - 100));
+        }
+
         if (less) less.setAttribute("aria-disabled", state.zoom <= 100 ? "true" : "false");
         if (more) more.setAttribute("aria-disabled", state.zoom >= MAX ? "true" : "false");
     }
 
     // Carousels and other scripts of the page measure themselves again
     function pageChanged() {
-        window.setTimeout(function () {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(function () {
             window.dispatchEvent(new Event("resize"));
         }, 300);
     }
 
-    function run(action) {
+    // size: only for "zoomTo" (the slider)
+    function run(action, size) {
+        var enlarged = state.zoom > 100,
+            scale = /^zoom/.test(action);
+
         if (action === "clear") {
             state = {on: [], zoom: 100};
-        } else if (action === "zoomIn" || action === "zoomOut") {
-            var size = Math.min(MAX, Math.max(100, state.zoom + (action === "zoomIn" ? STEP : -STEP)));
+        } else if (scale) {
+            if (action !== "zoomTo") size = state.zoom + (action === "zoomIn" ? STEP : -STEP);
+
+            size = Math.min(MAX, Math.max(100, size));
 
             if (size === state.zoom) return;
 
@@ -392,14 +440,88 @@
             state.on.push(action);
         }
 
-        loadModes();
-        watchContent();
-        showModes();
+        showButtons();
         showZoom();
-        if (TEXT.indexOf(action) >= 0) zoom();
-        motion();
         save();
+        loadModes();
+        changePage(!scale, TEXT.indexOf(action) >= 0, enlarged && scale, action === "zoomTo");
+    }
+
+    // What has to be done on the page: modes - the classes of the modes, text - the text is enlarged again,
+    // sameText - see zoom(). On a long page the panel is drawn first, quick clicks change the page only once,
+    // and while the slider moves the text waits for a pause
+    function changePage(modes, text, sameText, moving) {
+        if (waiting) {
+            sameText = text && waiting.text ? sameText && waiting.sameText : text ? sameText : waiting.sameText;
+            modes = modes || waiting.modes;
+            text = text || waiting.text;
+        }
+
+        waiting = {modes: modes, text: text, sameText: sameText};
+        window.clearTimeout(changeTimer);
+
+        if (document.getElementsByTagName("*").length < (moving ? MANY_MOVING : MANY)) return change();
+
+        window.requestAnimationFrame(function () {
+            window.clearTimeout(changeTimer);
+            changeTimer = window.setTimeout(change, moving ? 150 : 0);
+        });
+    }
+
+    function change() {
+        var what = waiting;
+
+        if (!what) return;
+
+        waiting = null;
+        watchContent();
+        if (what.modes) showModes();
+        if (what.text) zoom(what.sameText);
+        if (what.modes) motion();
         pageChanged();
+    }
+
+    // Like the brightness of a phone: the finger can start anywhere on the slider, not only on its handle.
+    // Browsers do it by themselves for a mouse, Safari on iPhone doesn't do it for a finger
+    function bindSlider() {
+        var HANDLE = 22, finger = null;
+
+        function follow(e) {
+            var box = slider.getBoundingClientRect(),
+                part = (e.clientX - box.left - HANDLE / 2) / (box.width - HANDLE);
+
+            if (getComputedStyle(slider).direction === "rtl") part = 1 - part;
+
+            run("zoomTo", 100 + Math.round(Math.min(1, Math.max(0, part)) * (MAX - 100) / FINE) * FINE);
+        }
+
+        slider.addEventListener("input", function () {
+            if (finger === null) run("zoomTo", +slider.value);
+        });
+
+        slider.addEventListener("pointerdown", function (e) {
+            if (e.pointerType === "mouse" || !e.isPrimary) return;
+
+            finger = e.pointerId;
+            slider.setPointerCapture(finger);
+            follow(e);
+        });
+
+        slider.addEventListener("pointermove", function (e) {
+            if (e.pointerId === finger) follow(e);
+        });
+
+        ["pointerup", "pointercancel"].forEach(function (type) {
+            slider.addEventListener(type, function (e) {
+                if (e.pointerId !== finger) return;
+
+                // The browser can still send its own "input" for this touch
+                window.setTimeout(function () {
+                    finger = null;
+                    showZoom();
+                }, 50);
+            });
+        });
     }
 
     // ---------- Panel ----------
@@ -436,6 +558,8 @@
             close(true);
         });
 
+        if (slider) bindSlider();
+
         panel.addEventListener("click", function (e) {
             var button = e.target.closest("[data-wmacs-action]");
 
@@ -469,7 +593,9 @@
 
             width = window.innerWidth;
             window.clearTimeout(timer);
-            timer = window.setTimeout(zoom, 250);
+            timer = window.setTimeout(function () {
+                zoom();
+            }, 250);
         });
     }
 
@@ -502,6 +628,7 @@
 
         opener = root.querySelector(".wm-plg-acs-button");
         panel = root.querySelector(".wm-plg-acs-overlay");
+        slider = root.querySelector(".wm-plg-acs-slider");
 
         // Page cached before the update: its HTML is for the previous version
         if (!opener || !panel || !root.querySelector(".wm-plg-acs-close")) return;
@@ -520,6 +647,7 @@
 
         loadModes();
         watchContent();
+        showButtons();
         showModes();
         motion();
 

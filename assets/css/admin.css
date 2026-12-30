@@ -4,12 +4,35 @@
     --wmacs-admin: var(--wp-admin-theme-color, #2271b1);
 }
 
+/* The bar with the title and the "Save" button stays on the screen, from edge to edge of the page */
+
+html {
+    scroll-padding-top: 120px;
+}
+
 .wmacs-head {
+    position: sticky;
+    z-index: 10;
+    top: 32px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 4px 24px;
+    margin: -10px -20px 0 -22px;
+    padding: 10px 20px 10px 22px;
+    border-bottom: 1px solid #dcdcde;
+    background: #fff;
+}
+
+.rtl .wmacs-head {
+    margin: -10px -22px 0 -20px;
+    padding: 10px 22px 10px 20px;
+}
+
+.wrap .wmacs-head h1 {
+    padding: 0;
+    font-size: 20px;
+    font-weight: 600;
 }
 
 .wmacs-brand {
@@ -306,27 +329,85 @@
 /* Save */
 
 .wmacs-save {
-    position: sticky;
-    z-index: 1;
-    bottom: 0;
     display: flex;
-    flex-wrap: wrap;
-    grid-column: 1 / -1;
     align-items: center;
-    gap: 8px 16px;
-    padding: 12px 0;
-    background: #f0f0f1;
+    gap: 16px;
+    margin-inline-start: auto;
 }
 
-.wmacs-unsaved {
-    font-size: 14px;
+.wmacs-save-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 24px 0 20px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--wmacs-admin);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: box-shadow .2s, filter .2s;
+}
+
+.rtl .wmacs-save-button {
+    padding: 0 20px 0 24px;
+}
+
+.wmacs-save-button:hover {
+    filter: brightness(.88);
+}
+
+.wmacs-save-button:focus-visible {
+    outline: 2px solid var(--wmacs-admin);
+    outline-offset: 2px;
+}
+
+.wmacs-save-button .wm-plg-acs-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.wmacs-unsaved:not(:empty) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #fcf0d3;
+    color: #614200;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.wmacs-unsaved:not(:empty)::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #b26200;
+}
+
+.wmacs-unsaved:not(:empty) + .wmacs-save-button {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
 }
 
 /* Preview */
 
 .wmacs-preview {
     position: sticky;
-    top: 48px;
+    top: 113px;
 }
 
 .wmacs-preview-head {
@@ -417,7 +498,46 @@
     }
 }
 
+/* On a phone only the button stays, the title goes away with the page. Up to 600px the bar of WordPress does it too */
+
+@media (max-width: 782px) {
+    .wmacs-head {
+        display: contents;
+    }
+
+    .wmacs-save {
+        position: sticky;
+        z-index: 10;
+        top: 46px;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin: 8px -12px 12px -10px;
+        padding: 8px 12px 8px 10px;
+        border-block: 1px solid #dcdcde;
+        background: #fff;
+    }
+
+    .rtl .wmacs-save {
+        margin: 8px -10px 12px -12px;
+        padding: 8px 10px 8px 12px;
+    }
+
+    .wmacs-save-button,
+    .rtl .wmacs-save-button {
+        flex: 1 0 auto;
+        padding: 0 20px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .wmacs-save {
+        top: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .wmacs-save-button,
     .wmacs-wrap input.wmacs-switch[type="checkbox"],
     .wmacs-wrap input.wmacs-switch[type="checkbox"]::before {
         transition: none;

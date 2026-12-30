@@ -120,6 +120,10 @@ function wmacs_plugin_settings_page() {
         <div class="wmacs-head">
             <h1><?php esc_html_e('Accessibility Settings', 'wemake-acs'); ?></h1>
             <?php echo wmacs_brand_link(); ?>
+            <div class="wmacs-save">
+                <span class="wmacs-unsaved" role="status" data-text="<?php esc_attr_e('There are unsaved changes', 'wemake-acs'); ?>"></span>
+                <button type="submit" form="wmacs-form" class="wmacs-save-button"><?php echo wmacs_icon('check'); ?><?php esc_html_e('Save settings', 'wemake-acs'); ?></button>
+            </div>
         </div>
 
         <?php // WordPress puts the notices after this line, not into the row with the title ?>
@@ -131,7 +135,7 @@ function wmacs_plugin_settings_page() {
 
         <div class="wmacs-layout">
 
-            <form method="post" action="" class="wmacs-form">
+            <form method="post" action="" class="wmacs-form" id="wmacs-form">
 
                 <input type="hidden" name="wmacs_update_options" value="1">
                 <?php wp_nonce_field('wmacs_update_options', 'wmacs_nonce'); ?>
@@ -173,11 +177,6 @@ function wmacs_plugin_settings_page() {
                     </fieldset>
 
                 <?php } ?>
-
-                <div class="wmacs-save">
-                    <button type="submit" class="button button-primary button-hero"><?php esc_html_e('Save settings', 'wemake-acs'); ?></button>
-                    <span class="wmacs-unsaved" role="status" data-text="<?php esc_attr_e('There are unsaved changes', 'wemake-acs'); ?>"></span>
-                </div>
 
             </form>
 

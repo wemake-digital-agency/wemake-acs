@@ -55,6 +55,7 @@
 #wemake-plg-acs-frontend li,
 #wemake-plg-acs-frontend span,
 #wemake-plg-acs-frontend a,
+#wemake-plg-acs-frontend input,
 #wemake-plg-acs-frontend button {
     all: unset !important;
     box-sizing: border-box !important;
@@ -77,6 +78,7 @@
 #wemake-plg-acs-frontend li:not([dir]),
 #wemake-plg-acs-frontend span:not([dir]),
 #wemake-plg-acs-frontend a:not([dir]),
+#wemake-plg-acs-frontend input:not([dir]),
 #wemake-plg-acs-frontend button:not([dir]) {
     direction: inherit !important;
 }
@@ -92,6 +94,7 @@
 }
 
 #wemake-plg-acs-frontend a:focus-visible,
+#wemake-plg-acs-frontend input:focus-visible,
 #wemake-plg-acs-frontend button:focus-visible,
 #wemake-plg-acs-frontend .wm-plg-acs-overlay:focus-visible {
     outline: 3px solid var(--wmacs-accent) !important;
@@ -183,7 +186,7 @@
 /* Panel */
 
 #wemake-plg-acs-frontend .wm-plg-acs-overlay {
-    --wmacs-top: max(12px, min(150px, 100vh - 640px));
+    --wmacs-top: max(12px, min(150px, 100vh - 690px));
     position: fixed !important;
     top: var(--wmacs-top) !important;
     left: 12px !important;
@@ -243,13 +246,86 @@
 
 #wemake-plg-acs-frontend .wm-plg-acs-zoom {
     display: flex !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
     gap: 6px !important;
     margin-bottom: 8px !important;
-    padding-block: 8px !important;
-    padding-inline: 14px 8px !important;
+    padding: 8px !important;
     border-radius: 16px !important;
     background: var(--wmacs-tile) !important;
+}
+
+/* The slider doesn't fit next to the name, so it goes to a line of its own; a single button stays in the first line */
+
+#wemake-plg-acs-frontend .wm-plg-acs-zoom-head {
+    display: flex !important;
+    flex: 999 1 auto !important;
+    align-items: center !important;
+    min-height: 28px !important;
+    padding-inline-start: 6px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-zoom-row {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+/* A wide bar like the brightness of a phone. The filled part always covers the handle, which is 22px wide */
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider {
+    --wmacs-side: left;
+    flex: 1 1 170px !important;
+    width: 170px !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    border: 1px solid var(--wmacs-fill) !important;
+    border-radius: 12px !important;
+    background: linear-gradient(var(--wmacs-fill), var(--wmacs-fill)) var(--wmacs-side) / calc(22px + (100% - 22px) * var(--wmacs-level, 0)) 100% no-repeat var(--wmacs-bg) !important;
+    cursor: pointer !important;
+    touch-action: pan-y !important;
+}
+
+#wemake-plg-acs-frontend[dir="rtl"] .wm-plg-acs-slider {
+    --wmacs-side: right;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-webkit-slider-runnable-track {
+    height: 100% !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    width: 22px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: linear-gradient(var(--wmacs-icon), var(--wmacs-icon)) center / 4px 18px no-repeat !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-moz-range-track {
+    height: 100% !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-moz-range-progress {
+    background: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-moz-range-thumb {
+    width: 22px !important;
+    height: 100% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: linear-gradient(var(--wmacs-icon), var(--wmacs-icon)) center / 4px 18px no-repeat !important;
 }
 
 #wemake-plg-acs-frontend .wm-plg-acs-zoom-label {
@@ -468,7 +544,7 @@
     }
 
     #wemake-plg-acs-frontend.wm-plg-acs-pos-pc-mid .wm-plg-acs-overlay {
-        --wmacs-top: max(12px, 50vh - 310px);
+        --wmacs-top: max(12px, 50vh - 335px);
     }
 
     #wemake-plg-acs-frontend.wm-plg-acs-pos-pc-bot .wm-plg-acs-overlay {

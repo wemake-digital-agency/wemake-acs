@@ -86,7 +86,7 @@
 
     // ---------- Unsaved changes ----------
 
-    var unsaved = form.querySelector(".wmacs-unsaved"),
+    var unsaved = wrap.querySelector(".wmacs-unsaved"),
         saved = values();
 
     function values() {

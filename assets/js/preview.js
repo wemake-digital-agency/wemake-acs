@@ -38,6 +38,7 @@
 
         show(find("[data-wmacs-action='zoomIn']"), on.increase_text);
         show(find("[data-wmacs-action='zoomOut']"), on.decrease_text);
+        show(find(".wm-plg-acs-slider"), on.increase_text && on.decrease_text);
         show(find(".wm-plg-acs-zoom"), on.increase_text || on.decrease_text);
         show(find(".wm-plg-acs-statement"), on.statement_page);
     }
