@@ -2,6 +2,16 @@
 
 Newest on top. Never delete an entry; mark replaced ones `Status: superseded by <date> <title>`.
 
+## 2026-12-30 - The plugin must not change or slow down a site
+
+Decided by: Vitalii
+Context: The plugin is on many sites that we don't manage, with any theme.
+Decision: While a visitor has not turned a tool on, the plugin changes nothing on the page outside its own block and costs next to nothing. All names have the prefix of the plugin.
+Why: A site that breaks or gets slower after an update is worse than any new tool.
+Affects: No rule for the page itself in `widget.css` (it goes to `modes.css`, which loads on demand), no `:is()` for elements there, no global variables, no generic class or attribute names, no libraries. Two exceptions, both on purpose: the focus frame after the visitor pressed Tab, and `tabindex="-1"` on the links in copies of carousel slides.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-12-29 - The button: a tab with curved edges
 
 Decided by: Vitalii

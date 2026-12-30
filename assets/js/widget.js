@@ -18,6 +18,8 @@
         held = [],
         userVideos = [],
         lastUserAction = 0,
+        watching = false,
+        measureStyle,
         motionTimer, videoTimer;
 
     // ---------- Saved choice ----------
@@ -28,11 +30,11 @@
 
             if (Array.isArray(saved.on)) {
                 state.on = saved.on.filter(function (action) {
-                    return !!root.querySelector(".wm-plg-acs-link-item[data-action='" + String(action).replace(/[^a-z-]/g, "") + "']");
+                    return !!root.querySelector(".wm-plg-acs-link-item[data-wmacs-action='" + String(action).replace(/[^a-z-]/g, "") + "']");
                 });
             }
 
-            if (saved.zoom > 100 && saved.zoom <= MAX && root.querySelector("[data-action='zoomIn'], [data-action='zoomOut']")) {
+            if (saved.zoom > 100 && saved.zoom <= MAX && root.querySelector("[data-wmacs-action='zoomIn'], [data-wmacs-action='zoomOut']")) {
                 state.zoom = Math.round(saved.zoom / STEP) * STEP;
             }
         } catch (e) {
@@ -77,6 +79,14 @@
     function zoom() {
         var changed = Array.prototype.slice.call(document.querySelectorAll("[" + SIZE + "]"));
 
+        if (!measureStyle) {
+            measureStyle = document.createElement("style");
+            measureStyle.textContent = ["", "::before", "::after"].map(function (part) {
+                return "html.wmacs-measure body *:not(#wemake-plg-acs-frontend *)" + part;
+            }).join(",") + "{transition:none!important}";
+            document.head.appendChild(measureStyle);
+        }
+
         html.classList.add("wmacs-measure");
         changed.forEach(restoreSize);
         if (state.zoom > 100) changed = changed.concat(enlarge());
@@ -118,11 +128,14 @@
     }
 
     // Text that the page adds later (a mini cart, "load more", a popup) gets the same size and colors.
-    // Short texts are skipped: a countdown changes every second
+    // Short texts are skipped: a countdown changes every second.
+    // Starts with the first tool: a visitor who doesn't use the panel has no observer on the page
     function watchContent() {
         var timer, last = 0;
 
-        if (!window.MutationObserver) return;
+        if (watching || !window.MutationObserver || !(state.on.length || state.zoom > 100)) return;
+
+        watching = true;
 
         function isNew(node) {
             if (node.nodeType !== 1 || root.contains(node)) return false;
@@ -240,6 +253,30 @@
         }, true);
     }
 
+    // ---------- Styles of the modes ----------
+
+    // They are not on the page until they are needed (see modes.css). A visitor with a saved choice gets them from the
+    // script in <head>. Nothing waits for them: the text is only measured again, because some modes change its lines
+    function loadModes() {
+        var link = document.getElementById("wmacs-modes");
+
+        if (!link) {
+            link = document.createElement("link");
+            link.id = "wmacs-modes";
+            link.rel = "stylesheet";
+            link.href = root.getAttribute("data-wmacs-modes");
+            document.head.appendChild(link);
+        }
+
+        if (link.sheet || link.wmacsWaits) return;
+
+        link.wmacsWaits = true;
+        link.addEventListener("load", function () {
+            if (state.zoom > 100) zoom();
+            if (state.on.length) pageChanged();
+        });
+    }
+
     // ---------- Applying the choice ----------
 
     // A thin short line with its own color: the bars of a menu button (upright ones can be turned by the theme)
@@ -307,7 +344,7 @@
         markBlank();
 
         root.querySelectorAll(".wm-plg-acs-link-item").forEach(function (button) {
-            var action = button.getAttribute("data-action"),
+            var action = button.getAttribute("data-wmacs-action"),
                 on = isOn(action);
 
             button.setAttribute("aria-pressed", on ? "true" : "false");
@@ -317,8 +354,8 @@
 
     function showZoom() {
         var value = root.querySelector(".wm-plg-acs-zoom-value"),
-            less = root.querySelector("[data-action='zoomOut']"),
-            more = root.querySelector("[data-action='zoomIn']");
+            less = root.querySelector("[data-wmacs-action='zoomOut']"),
+            more = root.querySelector("[data-wmacs-action='zoomIn']");
 
         if (value && value.textContent !== state.zoom + "%") value.textContent = state.zoom + "%";
         if (less) less.setAttribute("aria-disabled", state.zoom <= 100 ? "true" : "false");
@@ -355,6 +392,8 @@
             state.on.push(action);
         }
 
+        loadModes();
+        watchContent();
         showModes();
         showZoom();
         if (TEXT.indexOf(action) >= 0) zoom();
@@ -366,19 +405,20 @@
     // ---------- Panel ----------
 
     function isOpen() {
-        return root.classList.contains("active");
+        return root.classList.contains(PREFIX + "open");
     }
 
     function open() {
-        root.classList.add("active");
+        root.classList.add(PREFIX + "open");
         opener.setAttribute("aria-expanded", "true");
         panel.focus({preventScroll: true});
+        loadModes();
     }
 
     function close(returnFocus) {
         if (!isOpen()) return;
 
-        root.classList.remove("active");
+        root.classList.remove(PREFIX + "open");
         opener.setAttribute("aria-expanded", "false");
         if (returnFocus) opener.focus({preventScroll: true});
     }
@@ -397,9 +437,9 @@
         });
 
         panel.addEventListener("click", function (e) {
-            var button = e.target.closest("[data-action]");
+            var button = e.target.closest("[data-wmacs-action]");
 
-            if (button) run(button.getAttribute("data-action"));
+            if (button) run(button.getAttribute("data-wmacs-action"));
         });
 
         root.addEventListener("keydown", function (e) {
@@ -466,26 +506,34 @@
         // Page cached before the update: its HTML is for the previous version
         if (!opener || !panel || !root.querySelector(".wm-plg-acs-close")) return;
 
-        // Modes set in <head> are checked again: a tool can be switched off in the settings since the last visit
-        Array.prototype.slice.call(html.classList).forEach(function (name) {
-            if (name.indexOf(PREFIX) === 0) html.classList.remove(name);
-        });
-
         // The widget is hidden on this kind of device: no modes either, there would be no way to turn them off
-        if (getComputedStyle(root).display === "none") return;
+        if (getComputedStyle(root).display === "none") return dropModes();
 
         load();
         bind();
         watchVideos();
+
+        dropModes();
+        showZoom();
+
+        if (!state.on.length && state.zoom === 100) return;
+
+        loadModes();
         watchContent();
         showModes();
-        showZoom();
         motion();
 
         if (state.zoom > 100) {
             zoom();
             pageChanged();
         }
+    }
+
+    // Modes set in <head> are checked again: a tool can be switched off in the settings since the last visit
+    function dropModes() {
+        Array.prototype.slice.call(html.classList).forEach(function (name) {
+            if (name.indexOf(PREFIX) === 0) html.classList.remove(name);
+        });
     }
 
     if (document.readyState === "loading") {

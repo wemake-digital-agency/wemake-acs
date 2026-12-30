@@ -110,8 +110,12 @@ function wmacs_has_old_default_colors() {
  */
 function wmacs_get_option($key) {
 
-    $options = wmacs_get_options();
-    $option  = $options[$key];
+    // Built once: only types and defaults are used here, not the translated titles
+    static $options = null;
+
+    if ($options === null) $options = wmacs_get_options();
+
+    $option = $options[$key];
 
     if (!get_option('wmacs_set_default_options')) return $option['default'];
 
@@ -178,6 +182,13 @@ function wmacs_after_update() {
     // Versions before 1.64 always loaded jQuery on the front end. A theme may rely on it without
     // asking for it, so sites that are updated keep it. New installs don't get it from this plugin.
     if ($installed === false) update_option('wmacs_keep_jquery', 1);
+
+    // Settings added after the site saved its own: stored now, a missing option is a database query on every page
+    if (get_option('wmacs_set_default_options')) {
+        foreach (wmacs_get_options() as $key => $option) {
+            if (isset($option['since'])) add_option('wmacs_' . $key, $option['default']);
+        }
+    }
 
     if (function_exists('rocket_clean_domain')) rocket_clean_domain();   // WP Rocket: pages
     if (function_exists('rocket_clean_minify')) rocket_clean_minify();   // WP Rocket: minified files

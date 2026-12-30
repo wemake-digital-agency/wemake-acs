@@ -74,12 +74,22 @@ add_action('wp_head', function () {
 }, 99);
 
 
-// The visitor's choice is applied before the page is drawn, so the next page doesn't flash in its usual colors
+/**
+ * Styles of the display modes: only for visitors who use them, so they are not in the queue of styles.
+ */
+function wmacs_modes_url() {
+
+    return WMACS_URI . '/assets/css/modes.css?ver=' . WMACS_PLUGIN_VERSION;
+
+}
+
+// The visitor's choice is applied before the page is drawn, so the next page doesn't flash in its usual colors.
+// Not document.write(): a plugin that delays scripts would let it erase the page
 
 add_action('wp_head', function () {
 
     ?>
-    <script id="wmacs-early">try{(JSON.parse(localStorage.getItem("wmacs")||"{}").on||[]).forEach(function(a){if(/^[a-z-]+$/.test(a))document.documentElement.classList.add("wm-plg-acs-"+a)})}catch(e){}</script>
+    <script id="wmacs-early">try{(function(d,s,l){if(!(s.on||[]).length&&!(s.zoom>100))return;l=d.createElement("link");l.id="wmacs-modes";l.rel="stylesheet";l.href=<?php echo wp_json_encode(wmacs_modes_url()); ?>;l.setAttribute("blocking","render");d.head.appendChild(l);(s.on||[]).forEach(function(a){if(/^[a-z-]+$/.test(a))d.documentElement.classList.add("wm-plg-acs-"+a)})})(document,JSON.parse(localStorage.getItem("wmacs")||"{}"))}catch(e){}</script>
     <?php
 
 }, 1);
@@ -162,12 +172,12 @@ function wmacs_frontend() {
     $dir        = preg_match('/^(he|iw|ar)\b/i', $lang) ? 'rtl' : 'ltr';
 
     $classes = array(
-        '-pos-pc-' . wmacs_get_option('position_pc'),
-        '-pos-mob-' . wmacs_get_option('position_mob'),
+        'wm-plg-acs-pos-pc-' . wmacs_get_option('position_pc'),
+        'wm-plg-acs-pos-mob-' . wmacs_get_option('position_mob'),
     );
 
-    if (wmacs_get_option('show_for_pc')) $classes[] = 'show-for-pc';
-    if (wmacs_get_option('show_for_mob')) $classes[] = 'show-for-mob';
+    if (wmacs_get_option('show_for_pc')) $classes[] = 'wm-plg-acs-show-pc';
+    if (wmacs_get_option('show_for_mob')) $classes[] = 'wm-plg-acs-show-mob';
 
     $increase = wmacs_get_option('increase_text');
     $decrease = wmacs_get_option('decrease_text');
@@ -192,7 +202,7 @@ function wmacs_frontend() {
     $statement = wmacs_get_statement_url();
 
     ?>
-    <div id="wemake-plg-acs-frontend" class="<?php echo esc_attr(implode(' ', $classes)); ?>" lang="<?php echo esc_attr($lang); ?>" dir="<?php echo esc_attr($dir); ?>">
+    <div id="wemake-plg-acs-frontend" class="<?php echo esc_attr(implode(' ', $classes)); ?>" lang="<?php echo esc_attr($lang); ?>" dir="<?php echo esc_attr($dir); ?>" data-wmacs-modes="<?php echo esc_url(wmacs_modes_url()); ?>">
 
         <button type="button" class="wm-plg-acs-button" aria-label="<?php esc_attr_e('Accessibility tools', 'wemake-acs'); ?>" aria-haspopup="dialog" aria-expanded="false" aria-controls="wm-plg-acs-panel">
             <?php echo wmacs_icon('person'); ?>
@@ -211,11 +221,11 @@ function wmacs_frontend() {
                 <div class="wm-plg-acs-zoom" role="group" aria-labelledby="wm-plg-acs-zoom-label">
                     <span class="wm-plg-acs-zoom-label" id="wm-plg-acs-zoom-label"><?php esc_html_e('Text size', 'wemake-acs'); ?></span>
                     <?php if ($decrease) { ?>
-                        <button type="button" class="wm-plg-acs-step" data-action="zoomOut" aria-label="<?php echo esc_attr($options['decrease_text']['title']); ?>"><?php echo wmacs_icon('minus'); ?></button>
+                        <button type="button" class="wm-plg-acs-step" data-wmacs-action="zoomOut" aria-label="<?php echo esc_attr($options['decrease_text']['title']); ?>"><?php echo wmacs_icon('minus'); ?></button>
                     <?php } ?>
                     <span class="wm-plg-acs-zoom-value" role="status">100%</span>
                     <?php if ($increase) { ?>
-                        <button type="button" class="wm-plg-acs-step" data-action="zoomIn" aria-label="<?php echo esc_attr($options['increase_text']['title']); ?>"><?php echo wmacs_icon('plus'); ?></button>
+                        <button type="button" class="wm-plg-acs-step" data-wmacs-action="zoomIn" aria-label="<?php echo esc_attr($options['increase_text']['title']); ?>"><?php echo wmacs_icon('plus'); ?></button>
                     <?php } ?>
                 </div>
             <?php } ?>
@@ -224,7 +234,7 @@ function wmacs_frontend() {
                 <ul class="wm-plg-acs-items">
                     <?php foreach ($tools as $key => $action) { ?>
                         <li class="wm-plg-acs-item">
-                            <button type="button" class="wm-plg-acs-link-item" data-action="<?php echo esc_attr($action); ?>" aria-pressed="false">
+                            <button type="button" class="wm-plg-acs-link-item" data-wmacs-action="<?php echo esc_attr($action); ?>" aria-pressed="false">
                                 <?php echo wmacs_icon($action); ?>
                                 <span class="wm-plg-acs-label"><?php echo esc_html($options[$key]['title']); ?></span>
                                 <span class="wm-plg-acs-check"><?php echo wmacs_icon('check'); ?></span>
@@ -234,7 +244,7 @@ function wmacs_frontend() {
                 </ul>
             <?php } ?>
 
-            <button type="button" class="wm-plg-acs-reset" data-action="clear">
+            <button type="button" class="wm-plg-acs-reset" data-wmacs-action="clear">
                 <?php echo wmacs_icon('clear'); ?>
                 <span class="wm-plg-acs-label"><?php esc_html_e('Reset', 'wemake-acs'); ?></span>
             </button>

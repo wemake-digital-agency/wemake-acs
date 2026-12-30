@@ -25,7 +25,10 @@ No build step, no libraries: edit the files directly.
 - `assets/js/widget.js` - the panel and the tools. The choice is kept in the visitor's localStorage (`wmacs`); every
   tool is a class `wm-plg-acs-<action>` on `<html>`. Enlarged elements keep their original inline sizes in
   `data-wmacs-size`; `data-wmacs-blank`, `-plain` and `-bar` mark what the contrast modes must treat in a special way.
-- `assets/css/widget.css` - first the widget (with `!important`, so themes can't break it), then the display modes.
+- `assets/css/widget.css` - the widget (with `!important`, so themes can't break it). On every page, so no rules for
+  the page itself here.
+- `assets/css/modes.css` - the display modes. The script loads it when the panel opens; the inline script in `<head>`
+  loads it for a visitor with a saved choice. No `@font-face` here: a font rule that comes later moves the text.
 - `assets/css/wemake-acs.css`, `assets/js/wemake-acs.js` - almost empty, the names from before 1.64. Keep them: some themes
   link the old style by hand, and pages cached before the update ask for both.
 - `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
@@ -34,7 +37,7 @@ No build step, no libraries: edit the files directly.
   three `.po` files; compile the `.mo` after that.
 
 A new tool: a setting in `wmacs_get_options()` (group `tools`), its action in `$tools` and an icon in `inc/frontend.php`,
-the rules for `html.wm-plg-acs-<action>` in the CSS. With `'since' => '<version>'` it is on also on sites that already saved their settings.
+the rules for `html.wm-plg-acs-<action>` in `modes.css`. With `'since' => '<version>'` it is on also on sites that already saved their settings.
 
 "Stop animations" stops CSS animations and transitions, videos that play by themselves, Owl Carousel, Slick, Swiper,
 FlexSlider, `<marquee>` and `.md-marquee`. It doesn't stop GIFs, canvas, videos in an iframe (YouTube, Vimeo) or movement by
