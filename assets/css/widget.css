@@ -282,7 +282,7 @@
     height: 40px !important;
     border: 1px solid var(--wmacs-fill) !important;
     border-radius: 12px !important;
-    background: linear-gradient(var(--wmacs-fill), var(--wmacs-fill)) var(--wmacs-side) / calc(22px + (100% - 22px) * var(--wmacs-level, 0)) 100% no-repeat var(--wmacs-bg) !important;
+    background: linear-gradient(var(--wmacs-fill), var(--wmacs-fill)) var(--wmacs-side) / calc(22px + (100% - 22px) * var(--wmacs-level, 0)) 100% no-repeat border-box var(--wmacs-bg) !important;
     cursor: pointer !important;
     touch-action: pan-y !important;
 }
