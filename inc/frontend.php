@@ -14,8 +14,8 @@ add_action('wp_enqueue_scripts', function () {
     // New names since 1.64: an old copy in a browser or a cache can't get to the new HTML, and a theme that replaces
     // the old style with its own <link> doesn't break the widget
 
-    wp_enqueue_style('wmacs-widget', WMACS_URI . '/assets/css/widget.css', array(), WMACS_PLUGIN_VERSION, 'all');
-    wp_enqueue_script('wmacs-widget', WMACS_URI . '/assets/js/widget.js', array(), WMACS_PLUGIN_VERSION, true);
+    wp_enqueue_style('wmacs-widget', wmacs_asset_url('css/widget.css'), array(), null, 'all');
+    wp_enqueue_script('wmacs-widget', wmacs_asset_url('js/widget.js'), array(), null, true);
 
     // The plugin itself doesn't use jQuery: see wmacs_after_update()
 

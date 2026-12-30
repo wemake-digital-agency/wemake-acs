@@ -4,7 +4,7 @@
 Plugin Name: Wemake ACS
 Description: Accessibility tools for the visitors of your website: text size, contrast, readable font, link highlighting and more.
 Plugin URI: https://www.wemake.co.il/acs-plugin/
-Version: 1.64
+Version: 1.64.1
 Requires PHP: 5.6.40
 Author: WeMake
 Author URI: https://www.wemake.co.il/
@@ -36,7 +36,7 @@ if (!defined('ABSPATH')) exit;
 
 define('WMACS_PLUGIN_NAME', 'Wemake Accessibility');
 define('WMACS_PLUGIN_SLUG', 'wemake-acs');
-define("WMACS_PLUGIN_VERSION", '1.64'); // .github/workflows/release.yml reads this line
+define("WMACS_PLUGIN_VERSION", '1.64.1'); // .github/workflows/release.yml reads this line
 define('WMACS_ABSPATH', dirname(__FILE__));
 define('WMACS_URI', plugins_url('', __FILE__));
 

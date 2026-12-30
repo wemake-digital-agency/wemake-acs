@@ -6,11 +6,25 @@ if (!defined('WMACS_ABSPATH')) exit;
 
 
 /**
+ * URL of a file in the assets folder, a new one for every version of the plugin.
+ *
+ * Not "ver": a theme may write its own version there for all files (our themes do) or take it off. Then the URL stays
+ * the same after an update, and a browser shows the new HTML with the old file. Pass null as the version to
+ * wp_enqueue_style() and wp_enqueue_script(), so "ver" isn't added.
+ */
+function wmacs_asset_url($file) {
+
+    return WMACS_URI . '/assets/' . $file . '?wmacs=' . WMACS_PLUGIN_VERSION;
+
+}
+
+
+/**
  * Styles of the display modes: only for visitors who use them, so they are not in the queue of styles.
  */
 function wmacs_modes_url() {
 
-    return WMACS_URI . '/assets/css/modes.css?ver=' . WMACS_PLUGIN_VERSION;
+    return wmacs_asset_url('css/modes.css');
 
 }
 
