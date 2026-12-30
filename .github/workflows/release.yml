@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           mkdir -p build/wemake-acs
           # Plugin files only: README, docs/ and CLAUDE.md never go to sites
-          cp -r assets inc languages lib wemake_acs.php build/wemake-acs/
+          cp -r assets inc languages wemake_acs.php build/wemake-acs/
           (cd build && zip -rqX ../wemake-acs.zip wemake-acs)
           unzip -l wemake-acs.zip | grep -q ' wemake-acs/wemake_acs.php$'
           unzip -l wemake-acs.zip | grep -q ' wemake-acs/inc/class-wemake-update-client.php$'

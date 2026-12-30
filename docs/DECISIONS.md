@@ -2,6 +2,46 @@
 
 Newest on top. Never delete an entry; mark replaced ones `Status: superseded by <date> <title>`.
 
+## 2026-12-30 - Only three colors in the settings
+
+Decided by: Lev (call of 2026-12-30), approved by Vitalii
+Context: The settings page let an admin choose five colors one by one.
+Decision: The button, its icon and the tools have a color field. The popup and its text don't: they change only together, with a ready-made set.
+Why: With any color of the popup and the text the panel can become ugly and unreadable, and it is the one place on the site that has to be accessible.
+Affects: `hidden` on `popup_color` and `text_color` in `wmacs_get_options()`. Both are still saved, as hidden fields, so sites that chose their own colors before keep them and the sets can change them. The sample page of the preview says "Demo text", so nobody thinks that the site itself changes.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
+## 2026-12-30 - The plugin must not change or slow down a site
+
+Decided by: Vitalii
+Context: The plugin is on many sites that we don't manage, with any theme.
+Decision: While a visitor has not turned a tool on, the plugin changes nothing on the page outside its own block and costs next to nothing. All names have the prefix of the plugin.
+Why: A site that breaks or gets slower after an update is worse than any new tool.
+Affects: No rule for the page itself in `widget.css` (it goes to `modes.css`, which loads on demand), no `:is()` for elements there, no global variables, no generic class or attribute names, no libraries. Two exceptions, both on purpose: the focus frame after the visitor pressed Tab, and `tabindex="-1"` on the links in copies of carousel slides.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
+## 2026-12-29 - The button: a tab with curved edges
+
+Decided by: Vitalii
+Context: Several shapes and icons were drawn for the new button.
+Decision: A tab that grows out of the screen edge with curved edges, a soft shadow and no light outline. The icon stays the thin standing person.
+Why: Vitalii's choice from the variants; the light outline looked odd on real pages.
+Affects: `assets/css/widget.css` (the button and its `::before` / `::after`), `person` in `wmacs_icon()`. The focus ring for the keyboard is not the outline that was removed: it stays.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
+## 2026-12-29 - The plugin is fully our own product
+
+Decided by: Lev and Vitalii (call of 2026-12-29); the new design - Vitalii
+Context: The repository held third-party parts (jQuery, the Spectrum color picker, the Ploni font, icon fonts), and the widget itself did not work from the keyboard.
+Decision: Widget, script, icons, cursors and settings page are written by us, without third-party libraries or fonts. The "Powered by" link to www.wemake.co.il stays, without `nofollow`: backlinks are the reason the plugin exists. The license stays GPL2.
+Why: One product we own and can change, that passes the accessibility checks it is sold for.
+Affects: Don't add libraries or fonts to the plugin. Themes can still move the widget (`#wemake-plg-acs-frontend`), but not restyle its inside. Proactive updates only on our own clients' sites and only where nothing breaks; the list is not kept in this public repository.
+Status: active
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-11-25 - Updates through the Wemake update server, old copies included
 
 Decided by: Vitalii

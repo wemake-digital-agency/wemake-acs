@@ -1,0 +1,161 @@
+# Wemake Accessibility - Arabic translation
+# Copyright 2020-2026 WeMake
+msgid ""
+msgstr ""
+"Project-Id-Version: Wemake ACS 1.64\n"
+"Language-Team: WeMake\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+
+msgid "Accessibility Settings"
+msgstr "إعدادات إمكانية الوصول"
+
+msgid "Settings successfully changed"
+msgstr "تم حفظ الإعدادات"
+
+msgid "Save settings"
+msgstr "حفظ الإعدادات"
+
+msgid "Tools"
+msgstr "الأدوات"
+
+msgid "Top"
+msgstr "أعلى"
+
+msgid "Middle"
+msgstr "الوسط"
+
+msgid "Bottom"
+msgstr "أسفل"
+
+msgid "Button"
+msgstr "الزر"
+
+msgid "Icon"
+msgstr "الأيقونة"
+
+msgid "Popup"
+msgstr "النافذة"
+
+msgid "Text"
+msgstr "النص"
+
+msgid "Colors"
+msgstr "الألوان"
+
+msgid "Computer"
+msgstr "الكمبيوتر"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Position"
+msgstr "الموضع"
+
+msgid "Show the button"
+msgstr "إظهار الزر"
+
+msgid "There are unsaved changes"
+msgstr "توجد تغييرات غير محفوظة"
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "The button is hidden on this device."
+msgstr "الزر مخفي على هذا الجهاز."
+
+msgid "Everything here can be clicked. Visitors see the changes only after you save them."
+msgstr "يمكن النقر على كل شيء هنا. لن يرى الزوار التغييرات إلا بعد حفظها."
+
+msgid "Demo text"
+msgstr "نص تجريبي"
+
+msgid "Your website will be here. What you try here does not change it."
+msgstr "هنا سيظهر موقعك. ما تجربه هنا لا يغيّره."
+
+msgid "Sample link"
+msgstr "رابط تجريبي"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Green"
+msgstr "أخضر"
+
+msgid "Black and white"
+msgstr "أبيض وأسود"
+
+msgid "Ready-made colors"
+msgstr "ألوان جاهزة"
+
+msgid "Hard to read: the contrast of \"%1$s\" and \"%2$s\" is %3$s, at least %4$s is needed."
+msgstr "صعب القراءة: التباين بين \"%1$s\" و\"%2$s\" هو %3$s، والمطلوب %4$s على الأقل."
+
+msgid "Page"
+msgstr "الصفحة"
+
+msgid "No page"
+msgstr "بدون صفحة"
+
+msgid "The panel shows a link to this page. Without a page there is no link."
+msgstr "تعرض اللوحة رابطًا إلى هذه الصفحة. بدون اختيار صفحة لن يظهر الرابط."
+
+msgid "Accessibility tools"
+msgstr "أدوات إمكانية الوصول"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Text size"
+msgstr "حجم النص"
+
+msgid "Increase text"
+msgstr "تكبير النص"
+
+msgid "Decrease text"
+msgstr "تصغير النص"
+
+msgid "High contrast"
+msgstr "تباين عالٍ"
+
+msgid "Reverse contrast"
+msgstr "تباين معكوس"
+
+msgid "Light background"
+msgstr "خلفية فاتحة"
+
+msgid "Grayscale"
+msgstr "تدرج الرمادي"
+
+msgid "Readable font"
+msgstr "خط مقروء"
+
+msgid "Highlight links"
+msgstr "تمييز الروابط"
+
+msgid "Text spacing"
+msgstr "تباعد النص"
+
+msgid "Stop animations"
+msgstr "إيقاف الحركة"
+
+msgid "Big white cursor"
+msgstr "مؤشر أبيض كبير"
+
+msgid "Big black cursor"
+msgstr "مؤشر أسود كبير"
+
+msgid "Reset"
+msgstr "إعادة الضبط"
+
+msgid "Accessibility statement"
+msgstr "بيان إمكانية الوصول"
+
+msgid "(opens in a new tab)"
+msgstr "(يفتح في علامة تبويب جديدة)"

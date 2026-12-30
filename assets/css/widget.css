@@ -1,0 +1,650 @@
+/* Wemake Accessibility - the widget. The display modes are in modes.css */
+
+/* ---------- Widget ---------- */
+
+#wemake-plg-acs-frontend {
+    --wmacs-button: #116fff;
+    --wmacs-icon: #fff;
+    --wmacs-bg: #fff;
+    --wmacs-tile: #f1f5fd;
+    --wmacs-text: #1b2333;
+    --wmacs-logo: #2f2f2f;
+    --wmacs-accent: #0a5cdb;
+    --wmacs-fill: var(--wmacs-button);
+    position: fixed;
+    z-index: 9999;
+    top: 150px;
+    left: 0;
+    color: var(--wmacs-text);
+}
+
+/* A browser or a cache plugin can still have the styles of a version before 1.64, made for another HTML. They must not
+   move or resize the current widget. The place on the screen (top, bottom, left, right) stays free for themes. */
+
+#wemake-plg-acs-frontend[lang][dir] {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: none !important;
+    font: 400 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+    letter-spacing: normal !important;
+    text-align: start !important;
+}
+
+/* What is switched on has the color of the button, a little darker: small text on it needs more contrast */
+
+@supports (color: color-mix(in srgb, red, red)) {
+    #wemake-plg-acs-frontend {
+        --wmacs-fill: color-mix(in srgb, var(--wmacs-button) 82%, #000);
+    }
+}
+
+/* No :is() for elements in this file: a browser would compare such a rule with every element of the page */
+
+/* The theme's styles for buttons, lists and links stay outside, also those with !important. The place of the
+   widget on the screen (the rules for #wemake-plg-acs-frontend itself) can still be changed by a theme. */
+
+#wemake-plg-acs-frontend div,
+#wemake-plg-acs-frontend ul,
+#wemake-plg-acs-frontend li,
+#wemake-plg-acs-frontend span,
+#wemake-plg-acs-frontend a,
+#wemake-plg-acs-frontend input,
+#wemake-plg-acs-frontend button {
+    all: unset !important;
+    box-sizing: border-box !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* "all" leaves the direction as it is: a theme may force its own one on every element */
+
+#wemake-plg-acs-frontend[dir="ltr"],
+#wemake-plg-acs-frontend [dir="ltr"] {
+    direction: ltr !important;
+}
+
+#wemake-plg-acs-frontend[dir="rtl"] {
+    direction: rtl !important;
+}
+
+#wemake-plg-acs-frontend div:not([dir]),
+#wemake-plg-acs-frontend ul:not([dir]),
+#wemake-plg-acs-frontend li:not([dir]),
+#wemake-plg-acs-frontend span:not([dir]),
+#wemake-plg-acs-frontend a:not([dir]),
+#wemake-plg-acs-frontend input:not([dir]),
+#wemake-plg-acs-frontend button:not([dir]) {
+    direction: inherit !important;
+}
+
+#wemake-plg-acs-frontend div,
+#wemake-plg-acs-frontend ul {
+    display: block !important;
+}
+
+#wemake-plg-acs-frontend a,
+#wemake-plg-acs-frontend button {
+    cursor: pointer !important;
+}
+
+#wemake-plg-acs-frontend a:focus-visible,
+#wemake-plg-acs-frontend input:focus-visible,
+#wemake-plg-acs-frontend button:focus-visible,
+#wemake-plg-acs-frontend .wm-plg-acs-overlay:focus-visible {
+    outline: 3px solid var(--wmacs-accent) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px var(--wmacs-bg) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-icon {
+    display: block !important;
+    flex: none !important;
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.7 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-sr {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+}
+
+/* Button: a tab that grows out of the left edge of the screen. The two curves above and below it are ::before and
+   ::after; the shadow is a filter, so it follows the whole shape */
+
+#wemake-plg-acs-frontend .wm-plg-acs-button {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 48px !important;
+    height: 56px !important;
+    border-radius: 0 18px 18px 0 !important;
+    background: var(--wmacs-button) !important;
+    color: var(--wmacs-icon) !important;
+    filter: drop-shadow(0 4px 8px rgba(16, 32, 64, .25)) !important;
+    transition: width .18s ease !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button:hover {
+    width: 56px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button::before,
+#wemake-plg-acs-frontend .wm-plg-acs-button::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: auto !important;
+    left: 0 !important;
+    display: block !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button::before {
+    bottom: calc(100% - .5px) !important;
+    background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--wmacs-button) 14px) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button::after {
+    top: calc(100% - .5px) !important;
+    background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--wmacs-button) 14px) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button:focus-visible {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 8px #fff !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-button .wm-plg-acs-icon {
+    width: 28px !important;
+    height: 28px !important;
+}
+
+/* Panel */
+
+#wemake-plg-acs-frontend .wm-plg-acs-overlay {
+    --wmacs-top: max(12px, min(150px, 100vh - 690px));
+    position: fixed !important;
+    top: var(--wmacs-top) !important;
+    left: 12px !important;
+    width: 396px !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100vh - var(--wmacs-top) - 12px) !important;
+    padding: 18px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    border-radius: 22px !important;
+    background: var(--wmacs-bg) !important;
+    box-shadow: 0 0 0 1px rgba(16, 32, 64, .08), 0 24px 60px rgba(16, 32, 64, .3) !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    transform: translateX(-24px) !important;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .16s, visibility 0s .22s !important;
+}
+
+/* The highest possible: a cookie banner that appears later must not cover the open panel */
+
+#wemake-plg-acs-frontend.wm-plg-acs-open {
+    z-index: 2147483647 !important;
+}
+
+#wemake-plg-acs-frontend.wm-plg-acs-open .wm-plg-acs-overlay {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition-delay: 0s !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-title-block {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin-bottom: 14px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-title {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-close {
+    display: flex !important;
+    flex: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 12px !important;
+    background: var(--wmacs-tile) !important;
+}
+
+/* Text size */
+
+#wemake-plg-acs-frontend .wm-plg-acs-zoom {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+    padding: 8px !important;
+    border-radius: 16px !important;
+    background: var(--wmacs-tile) !important;
+}
+
+/* The slider doesn't fit next to the name, so it goes to a line of its own; a single button stays in the first line */
+
+#wemake-plg-acs-frontend .wm-plg-acs-zoom-head {
+    display: flex !important;
+    flex: 999 1 auto !important;
+    align-items: center !important;
+    min-height: 28px !important;
+    padding-inline-start: 6px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-zoom-row {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+/* A wide bar like the brightness of a phone. The handle is 22px wide and not visible: the edge of the
+   filled part shows where it is */
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider {
+    --wmacs-side: left;
+    flex: 1 1 170px !important;
+    width: 170px !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    border: 1px solid var(--wmacs-fill) !important;
+    border-radius: 12px !important;
+    background: linear-gradient(var(--wmacs-fill), var(--wmacs-fill)) var(--wmacs-side) / calc(22px + (100% - 22px) * var(--wmacs-level, 0)) 100% no-repeat border-box var(--wmacs-bg) !important;
+    cursor: grab !important;
+    touch-action: pan-y !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider:active {
+    cursor: grabbing !important;
+}
+
+#wemake-plg-acs-frontend[dir="rtl"] .wm-plg-acs-slider {
+    --wmacs-side: right;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-webkit-slider-runnable-track {
+    height: 100% !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    width: 22px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-moz-range-track {
+    height: 100% !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-moz-range-progress {
+    background: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider::-moz-range-thumb {
+    width: 22px !important;
+    height: 100% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-zoom-label {
+    flex: 1 !important;
+    font-weight: 600 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-zoom-value {
+    min-width: 48px !important;
+    text-align: center !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-step {
+    display: flex !important;
+    flex: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    background: var(--wmacs-fill) !important;
+    color: var(--wmacs-icon) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-step[aria-disabled="true"] {
+    border-color: currentColor !important;
+    background: transparent !important;
+    color: inherit !important;
+    cursor: default !important;
+    opacity: .45 !important;
+}
+
+/* Tools */
+
+#wemake-plg-acs-frontend .wm-plg-acs-items {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-item {
+    display: flex !important;
+    min-width: 0 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-link-item {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-height: 58px !important;
+    padding: 8px 10px !important;
+    border: 1px solid transparent !important;
+    border-radius: 16px !important;
+    background: var(--wmacs-tile) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-link-item > .wm-plg-acs-icon {
+    color: var(--wmacs-accent) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-label {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-link-item:hover {
+    border-color: var(--wmacs-fill) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-link-item[aria-pressed="true"] {
+    background: var(--wmacs-fill) !important;
+    color: var(--wmacs-icon) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-link-item[aria-pressed="true"] > .wm-plg-acs-icon {
+    color: inherit !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-check {
+    position: absolute !important;
+    top: -5px !important;
+    inset-inline-end: -5px !important;
+    display: none !important;
+    padding: 2px !important;
+    border: 2px solid var(--wmacs-fill) !important;
+    border-radius: 50% !important;
+    background: var(--wmacs-bg) !important;
+    color: var(--wmacs-text) !important;
+}
+
+#wemake-plg-acs-frontend [aria-pressed="true"] .wm-plg-acs-check {
+    display: block !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-check .wm-plg-acs-icon {
+    width: 12px !important;
+    height: 12px !important;
+    stroke-width: 3.5 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-reset {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    margin-top: 12px !important;
+    border: 1.5px solid var(--wmacs-fill) !important;
+    border-radius: 16px !important;
+    color: var(--wmacs-text) !important;
+    font-weight: 600 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-reset:hover {
+    background: var(--wmacs-fill) !important;
+    color: var(--wmacs-icon) !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-reset .wm-plg-acs-icon {
+    width: 20px !important;
+    height: 20px !important;
+}
+
+/* Accessibility statement */
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 32px !important;
+    margin-top: 10px !important;
+    border-radius: 8px !important;
+    color: var(--wmacs-text) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement .wm-plg-acs-label {
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement:hover .wm-plg-acs-label {
+    text-decoration-thickness: 2px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-statement .wm-plg-acs-icon {
+    color: var(--wmacs-accent) !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+/* Powered by WeMake */
+
+#wemake-plg-acs-frontend .wm-plg-acs-wemake-powered-wrapper {
+    margin-top: 12px !important;
+    text-align: center !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-powered {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-height: 24px !important;
+    padding: 0 6px !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-powered:hover > span:first-child {
+    text-decoration: underline !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-logo {
+    display: block !important;
+    width: 94px !important;
+    height: 14px !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-logo-brand {
+    fill: #116fff !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-logo-text {
+    fill: var(--wmacs-logo) !important;
+}
+
+/* Position and visibility (settings page) */
+
+@media (min-width: 769px) {
+    #wemake-plg-acs-frontend:not(.wm-plg-acs-show-pc) {
+        display: none !important;
+    }
+
+    #wemake-plg-acs-frontend.wm-plg-acs-pos-pc-mid {
+        top: calc(50% - 28px);
+    }
+
+    #wemake-plg-acs-frontend.wm-plg-acs-pos-pc-bot {
+        top: auto;
+        bottom: 100px;
+    }
+
+    #wemake-plg-acs-frontend.wm-plg-acs-pos-pc-mid .wm-plg-acs-overlay {
+        --wmacs-top: max(12px, 50vh - 335px);
+    }
+
+    #wemake-plg-acs-frontend.wm-plg-acs-pos-pc-bot .wm-plg-acs-overlay {
+        top: auto !important;
+        bottom: 12px !important;
+        max-height: calc(100vh - 24px) !important;
+    }
+}
+
+/* On a phone the panel is a sheet at the bottom of the screen */
+
+@media (max-width: 768px) {
+    #wemake-plg-acs-frontend {
+        top: 110px;
+    }
+
+    #wemake-plg-acs-frontend:not(.wm-plg-acs-show-mob) {
+        display: none !important;
+    }
+
+    #wemake-plg-acs-frontend.wm-plg-acs-pos-mob-mid {
+        top: calc(50% - 28px);
+    }
+
+    #wemake-plg-acs-frontend.wm-plg-acs-pos-mob-bot {
+        top: auto;
+        bottom: 50px;
+    }
+
+    #wemake-plg-acs-frontend .wm-plg-acs-overlay {
+        top: auto !important;
+        bottom: 8px !important;
+        left: 8px !important;
+        width: calc(100% - 16px) !important;
+        max-width: 420px !important;
+        max-height: calc(100vh - 16px) !important;
+        max-height: calc(100dvh - 16px) !important;
+        transform: translateY(24px) !important;
+    }
+}
+
+/* The names of the tools fit in one line on phones too (Russian ones are longer) */
+
+@media (max-width: 430px) {
+    #wemake-plg-acs-frontend .wm-plg-acs-link-item {
+        gap: 7px !important;
+        padding: 8px 6px !important;
+    }
+}
+
+@media (max-width: 374px) {
+    #wemake-plg-acs-frontend .wm-plg-acs-link-item {
+        font-size: 13px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #wemake-plg-acs-frontend .wm-plg-acs-overlay,
+    #wemake-plg-acs-frontend .wm-plg-acs-button {
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+@media print {
+    #wemake-plg-acs-frontend {
+        display: none !important;
+    }
+}
+
+/* ---------- Focus on the page, after the visitor pressed Tab ---------- */
+
+html.wmacs-tab a:focus-visible:not(#wemake-plg-acs-frontend *),
+html.wmacs-tab button:focus-visible:not(#wemake-plg-acs-frontend *),
+html.wmacs-tab summary:focus-visible:not(#wemake-plg-acs-frontend *),
+html.wmacs-tab [role="button"]:focus-visible:not(#wemake-plg-acs-frontend *),
+html.wmacs-tab [tabindex]:focus-visible:not(#wemake-plg-acs-frontend *) {
+    outline: 3px solid #0a5cdb;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 7px #fff;
+}
+
+/* ---------- The font of the "Readable font" mode ---------- */
+
+/* Only regular and bold Arial: very heavy headings would get Arial Black on Windows, which has no Hebrew.
+   Nothing is downloaded */
+
+@font-face {
+    font-family: "WMACS Arial";
+    src: local("Arial"), local("ArialMT");
+    font-weight: 100 500;
+}
+
+@font-face {
+    font-family: "WMACS Arial";
+    src: local("Arial Bold"), local("Arial-BoldMT");
+    font-weight: 501 1000;
+}

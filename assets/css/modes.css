@@ -1,0 +1,211 @@
+/* Wemake Accessibility - the display modes. The script loads this file when a visitor opens the panel or has a saved
+   choice: a browser compares these rules with every element of the page, also while no mode is on */
+
+/* ---------- Display modes. The classes are on <html>; the widget itself keeps its look ---------- */
+
+/* High contrast (light on dark) and light background (dark on light) share one set of rules */
+
+html.wm-plg-acs-contrast {
+    --wmacs-m-bg: #000;
+    --wmacs-m-text: #fff;
+    --wmacs-m-link: #ffe600;
+    color-scheme: dark;
+}
+
+html.wm-plg-acs-contrast-light {
+    --wmacs-m-bg: #fff;
+    --wmacs-m-text: #000;
+    --wmacs-m-link: #0000c8;
+    color-scheme: light;
+}
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light),
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body {
+    background: var(--wmacs-m-bg) !important;
+    color: var(--wmacs-m-text) !important;
+}
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *, svg *) {
+    color: var(--wmacs-m-text) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+}
+
+/* Boxes with content get a plain background; empty ones (pictures, overlays, dots) stay as they are.
+   data-wmacs-blank is set by the script: a box that holds only spaces is not :empty in CSS, and
+   neither is a layer without text over a picture */
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(div, section, article, aside, header, footer, main, nav, form, fieldset, dialog, details, summary, ul, ol, dl, table, tr, td, th, figcaption, blockquote, pre):not(:empty, [data-wmacs-blank], #wemake-plg-acs-frontend, #wemake-plg-acs-frontend *) {
+    background: var(--wmacs-m-bg) !important;
+}
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(p, h1, h2, h3, h4, h5, h6, li, a, span, label, strong, b, em, mark, small, time, code):not(:empty, [data-wmacs-blank], #wemake-plg-acs-frontend, #wemake-plg-acs-frontend *) {
+    background: transparent !important;
+}
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(a, a *, button, button *, [role="button"], input[type="submit"], input[type="button"]):not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *, svg *) {
+    color: var(--wmacs-m-link) !important;
+}
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(button, input, textarea, select, [role="button"]):not([data-wmacs-blank], #wemake-plg-acs-frontend *) {
+    border: 1px solid currentColor !important;
+    background: var(--wmacs-m-bg) !important;
+}
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(input, textarea)::placeholder {
+    color: var(--wmacs-m-text) !important;
+    opacity: 1 !important;
+}
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-plain~="before"]::before,
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-plain~="after"]::after {
+    background: none !important;
+}
+
+/* Icon fonts: the sign itself can have its own color */
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *)::before,
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *)::after {
+    color: inherit !important;
+}
+
+/* The bars of a menu button: black ones would disappear on black */
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-bar~="self"],
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-bar~="before"]::before,
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body [data-wmacs-bar~="after"]::after {
+    background: var(--wmacs-m-link) !important;
+}
+
+/* A thin outline keeps dark logos and icons visible on black, and white ones on white */
+
+html:is(.wm-plg-acs-contrast, .wm-plg-acs-contrast-light) body :is(img, svg, a > i[data-wmacs-blank], button > i[data-wmacs-blank], [data-wmacs-bar~="icon"]):not(#wemake-plg-acs-frontend *) {
+    filter: drop-shadow(0 0 1px var(--wmacs-m-text)) drop-shadow(0 0 1px var(--wmacs-m-text)) !important;
+}
+
+/* Reverse contrast and grayscale: a filter on <html> doesn't move fixed headers, one on inner boxes does.
+   Pictures are reversed too, otherwise the text on top of them becomes unreadable */
+
+html.wm-plg-acs-contrast-negative {
+    background-color: #fff;
+    filter: invert(1) hue-rotate(180deg);
+}
+
+html.wm-plg-acs-grayscale {
+    filter: grayscale(1);
+}
+
+html.wm-plg-acs-contrast-negative.wm-plg-acs-grayscale {
+    filter: invert(1) grayscale(1);
+}
+
+/* Links */
+
+html.wm-plg-acs-links body a:not(#wemake-plg-acs-frontend *) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+html.wm-plg-acs-links body :is(a, a *):not(#wemake-plg-acs-frontend *) {
+    text-decoration: underline !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 3px !important;
+}
+
+html.wm-plg-acs-links body a:focus-visible:not(#wemake-plg-acs-frontend *) {
+    outline: 5px double currentColor;
+}
+
+/* Readable font: icon fonts keep their own. "WMACS Arial" is in widget.css: a font rule that comes later makes the
+   browser choose the fonts of the whole page again, and the text moves */
+
+html.wm-plg-acs-fonts body,
+html.wm-plg-acs-fonts body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *, svg *, i, [class*="icon"], [class*="Icon"], [class*="fa-"], [class*="glyph"], [data-icon]) {
+    font-family: "WMACS Arial", Arial, Helvetica, sans-serif !important;
+    font-style: normal !important;
+    letter-spacing: .02em !important;
+}
+
+html.wm-plg-acs-fonts body :is(p, li):not(#wemake-plg-acs-frontend *) {
+    line-height: 1.7 !important;
+}
+
+/* Text spacing: the values of WCAG 1.4.12. Line height only where text runs: menus use it for their own height */
+
+html.wm-plg-acs-spacing body *:not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *, svg *, i, [class*="icon"], [class*="Icon"], [class*="fa-"], [class*="glyph"], [data-icon]) {
+    letter-spacing: .12em !important;
+    word-spacing: .16em !important;
+}
+
+html.wm-plg-acs-spacing body :is(p, li, dd, dt, td, th, blockquote, figcaption):not(#wemake-plg-acs-frontend *, nav *, header *) {
+    line-height: 1.9 !important;
+}
+
+html.wm-plg-acs-spacing body :is(h1, h2, h3, h4, h5, h6):not(#wemake-plg-acs-frontend *) {
+    line-height: 1.5 !important;
+}
+
+html.wm-plg-acs-spacing body p:not(:last-child, #wemake-plg-acs-frontend *) {
+    margin-bottom: min(2em, 40px) !important;
+}
+
+/* Arabic letters are joined: space between them breaks words */
+
+html:is(.wm-plg-acs-spacing, .wm-plg-acs-fonts) body *:is(:lang(ar), :lang(fa), :lang(ur)):not(#wemake-plg-acs-frontend, #wemake-plg-acs-frontend *) {
+    letter-spacing: normal !important;
+}
+
+/* Stop animations: an animation jumps to its end, so content that fades in is not left invisible.
+   Not 0s: carousels wait for the end of a transition. Videos and carousels are stopped by the script */
+
+html.wm-plg-acs-motion,
+html.wm-plg-acs-motion body,
+html.wm-plg-acs-motion body *:not(#wemake-plg-acs-frontend *),
+html.wm-plg-acs-motion body *:not(#wemake-plg-acs-frontend *)::before,
+html.wm-plg-acs-motion body *:not(#wemake-plg-acs-frontend *)::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+/* The ticker line some themes have: a script moves it with an inline margin */
+
+html.wm-plg-acs-motion .md-marquee > div {
+    margin-left: 0 !important;
+}
+
+/* Cursors */
+
+html.wm-plg-acs-cursor-w,
+html.wm-plg-acs-cursor-w * {
+    cursor: url("../img/cursor-w-default.png") 6 4, auto !important;
+}
+
+html.wm-plg-acs-cursor-w :is(a, button, label, select, summary, [role="button"], input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"]),
+html.wm-plg-acs-cursor-w :is(a, button, label, summary, [role="button"]) *,
+html.wm-plg-acs-cursor-w #wemake-plg-acs-frontend :is(a, button, button *, .wm-plg-acs-slider) {
+    cursor: url("../img/cursor-w-pointer.png") 17 3, pointer !important;
+}
+
+html.wm-plg-acs-cursor-w #wemake-plg-acs-frontend .wm-plg-acs-step[aria-disabled="true"] {
+    cursor: url("../img/cursor-w-default.png") 6 4, default !important;
+}
+
+html.wm-plg-acs-cursor-b,
+html.wm-plg-acs-cursor-b * {
+    cursor: url("../img/cursor-b-default.png") 6 4, auto !important;
+}
+
+html.wm-plg-acs-cursor-b :is(a, button, label, select, summary, [role="button"], input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"]),
+html.wm-plg-acs-cursor-b :is(a, button, label, summary, [role="button"]) *,
+html.wm-plg-acs-cursor-b #wemake-plg-acs-frontend :is(a, button, button *, .wm-plg-acs-slider) {
+    cursor: url("../img/cursor-b-pointer.png") 17 3, pointer !important;
+}
+
+html.wm-plg-acs-cursor-b #wemake-plg-acs-frontend .wm-plg-acs-step[aria-disabled="true"] {
+    cursor: url("../img/cursor-b-default.png") 6 4, default !important;
+}

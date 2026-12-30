@@ -1,0 +1,161 @@
+# Wemake Accessibility - Russian translation
+# Copyright 2020-2026 WeMake
+msgid ""
+msgstr ""
+"Project-Id-Version: Wemake ACS 1.64\n"
+"Language-Team: WeMake\n"
+"Language: ru_RU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Accessibility Settings"
+msgstr "Настройки доступности"
+
+msgid "Settings successfully changed"
+msgstr "Настройки сохранены"
+
+msgid "Save settings"
+msgstr "Сохранить настройки"
+
+msgid "Tools"
+msgstr "Инструменты"
+
+msgid "Top"
+msgstr "Сверху"
+
+msgid "Middle"
+msgstr "Посередине"
+
+msgid "Bottom"
+msgstr "Снизу"
+
+msgid "Button"
+msgstr "Кнопка"
+
+msgid "Icon"
+msgstr "Иконка"
+
+msgid "Popup"
+msgstr "Окно"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Colors"
+msgstr "Цвета"
+
+msgid "Computer"
+msgstr "Компьютер"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Position"
+msgstr "Положение"
+
+msgid "Show the button"
+msgstr "Показывать кнопку"
+
+msgid "There are unsaved changes"
+msgstr "Есть несохранённые изменения"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "The button is hidden on this device."
+msgstr "На этом устройстве кнопка скрыта."
+
+msgid "Everything here can be clicked. Visitors see the changes only after you save them."
+msgstr "Здесь всё можно нажимать. Посетители увидят изменения только после сохранения."
+
+msgid "Demo text"
+msgstr "Демо-текст"
+
+msgid "Your website will be here. What you try here does not change it."
+msgstr "Здесь будет ваш сайт. То, что вы пробуете здесь, его не меняет."
+
+msgid "Sample link"
+msgstr "Пример ссылки"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Green"
+msgstr "Зелёная"
+
+msgid "Black and white"
+msgstr "Чёрно-белая"
+
+msgid "Ready-made colors"
+msgstr "Готовые цвета"
+
+msgid "Hard to read: the contrast of \"%1$s\" and \"%2$s\" is %3$s, at least %4$s is needed."
+msgstr "Плохо читается: контраст «%1$s» и «%2$s» - %3$s, нужно не меньше %4$s."
+
+msgid "Page"
+msgstr "Страница"
+
+msgid "No page"
+msgstr "Без страницы"
+
+msgid "The panel shows a link to this page. Without a page there is no link."
+msgstr "В панели появится ссылка на эту страницу. Если страница не выбрана, ссылки не будет."
+
+msgid "Accessibility tools"
+msgstr "Инструменты доступности"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Text size"
+msgstr "Размер текста"
+
+msgid "Increase text"
+msgstr "Увеличить текст"
+
+msgid "Decrease text"
+msgstr "Уменьшить текст"
+
+msgid "High contrast"
+msgstr "Высокий контраст"
+
+msgid "Reverse contrast"
+msgstr "Инверсия цветов"
+
+msgid "Light background"
+msgstr "Светлый фон"
+
+msgid "Grayscale"
+msgstr "Оттенки серого"
+
+msgid "Readable font"
+msgstr "Читаемый шрифт"
+
+msgid "Highlight links"
+msgstr "Выделить ссылки"
+
+msgid "Text spacing"
+msgstr "Интервалы в тексте"
+
+msgid "Stop animations"
+msgstr "Остановить анимацию"
+
+msgid "Big white cursor"
+msgstr "Большой белый курсор"
+
+msgid "Big black cursor"
+msgstr "Большой чёрный курсор"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Accessibility statement"
+msgstr "Заявление о доступности"
+
+msgid "(opens in a new tab)"
+msgstr "(откроется в новой вкладке)"

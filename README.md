@@ -5,7 +5,7 @@ Wemake Accessibility - free WordPress accessibility plugin by Wemake.
 - **Requires:** PHP 5.6.40+ (checked by the plugin).
 - The repository is **always public**: the download link below and the updates of copies 1.61-1.62.1 read its releases.
 
-This README is the living reference: download link, how updates work, releases. Source of truth is the code; update
+This README is the living reference: how the plugin is built, download link, how updates work, releases. Source of truth is the code; update
 this file in the same change.
 
 ## Docs
@@ -14,6 +14,38 @@ this file in the same change.
 - [docs/DECISIONS.md](docs/DECISIONS.md) - decisions and who made them, newest on top.
 - [docs/CHANGELOG.md](docs/CHANGELOG.md) - releases and changes with Verify and Rollback, newest on top.
 - [CLAUDE.md](CLAUDE.md) - rules for Claude in this repository.
+
+## How the plugin is built
+
+No build step, no libraries: edit the files directly.
+
+- `inc/functions.php` - the list of settings with defaults (`wmacs_get_options()`), stored as options `wmacs_<key>`; what
+  runs once after an update (`wmacs_after_update()`: clears page caches).
+- `inc/frontend.php` - what a site gets: styles, script, custom colors as CSS variables (`--wmacs-*`), exclusions for WP Rocket.
+- `assets/js/widget.js` - the panel and the tools. The choice is kept in the visitor's localStorage (`wmacs`); every
+  tool is a class `wm-plg-acs-<action>` on `<html>`. Enlarged elements keep their original inline sizes in
+  `data-wmacs-size`; `data-wmacs-blank`, `-plain` and `-bar` mark what the contrast modes must treat in a special way.
+- `assets/css/widget.css` - the widget (with `!important`, so themes can't break it). On every page, so no rules for
+  the page itself here.
+- `assets/css/modes.css` - the display modes. The script loads it when the panel opens; the inline script in `<head>`
+  loads it for a visitor with a saved choice. No `@font-face` here: a font rule that comes later moves the text.
+- `assets/css/wemake-acs.css`, `assets/js/wemake-acs.js` - almost empty, the names from before 1.64. Keep them: some themes
+  link the old style by hand, and pages cached before the update ask for both.
+- `inc/widget.php` - HTML of the button and the panel, icons, color variables: for the front end and for the preview.
+- `inc/admin.php`, `assets/js/admin.js`, `assets/css/admin.css` - Settings > Accessibility Settings.
+- `assets/js/preview.js`, `assets/css/preview.css` - the preview on the settings page: a sample page with the real widget in a sandboxed frame, everything inline. It shows what is chosen in the form before it is saved. Ready-made colors: `wmacs_color_templates()` in `inc/admin.php`.
+- `languages/` - Hebrew (`he_IL`), Russian (`ru_RU`) and Arabic (`ar`), `.po` and `.mo`. Another locale of the same
+  language uses the same file (`wmacs_get_translation()`), other languages show English texts. A new text goes into all
+  three `.po` files; compile the `.mo` after that.
+
+A new tool: a setting in `wmacs_get_options()` (group `tools`), its action in `wmacs_get_tools()` and an icon in `inc/widget.php`,
+the rules for `html.wm-plg-acs-<action>` in `modes.css`. With `'since' => '<version>'` it is on also on sites that already saved their settings.
+
+"Stop animations" stops CSS animations and transitions, videos that play by themselves, Owl Carousel, Slick, Swiper,
+FlexSlider, `<marquee>` and `.md-marquee`. It doesn't stop GIFs, canvas, videos in an iframe (YouTube, Vimeo) or movement by
+another script: for that a theme checks the class `wm-plg-acs-motion` on `<html>`.
+
+A theme may move the button: `#wemake-plg-acs-frontend { top: 200px }`.
 
 ## Download link (for users)
 
@@ -70,7 +102,7 @@ Never edit plugin files directly on a site: the next update overwrites them. Fix
 
 1. WP Admin → Plugins → **Wemake Accessibility** → *Update now* (*Dashboard → Updates → Check again* forces a check).
    Or upload `wemake-acs.zip` manually: Plugins → Add New → Upload Plugin → *Replace current with uploaded*.
-2. Clear the whole cache (WP Rocket / LiteSpeed). With WP Rocket's "Minify JavaScript files" this step is required: it
-   keeps its own copy of `wemake-acs.js` until the cache is cleared, so visitors get the old script and the button may not
-   open.
+2. From 1.64 the plugin clears the cache of WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache and Wemake Cache by
+   itself, on the first request after the update that WordPress handles (opening wp-admin is enough). Clear any other cache
+   (Cloudflare pages, the host's cache) by hand: old HTML with the new script leaves a button that doesn't open.
 3. Open a page, click the accessibility button and check that the panel opens.
