@@ -21,8 +21,8 @@ function wmacs_add_settings_page() {
 
         if ($screen !== $hook) return;
 
-        wp_enqueue_style('wmacs-admin-style', WMACS_URI . '/assets/css/admin.css', array(), WMACS_PLUGIN_VERSION, 'all');
-        wp_enqueue_script('wmacs-admin-js', WMACS_URI . '/assets/js/admin.js', array(), WMACS_PLUGIN_VERSION, true);
+        wp_enqueue_style('wmacs-admin-style', wmacs_asset_url('css/admin.css'), array(), null, 'all');
+        wp_enqueue_script('wmacs-admin-js', wmacs_asset_url('js/admin.js'), array(), null, true);
 
     });
 

@@ -3,6 +3,14 @@
 Releases and other changes, newest on top. Every entry: What, Why, Verify, Rollback, Task.
 Versions before 1.62.1 have no entries here; see the git history.
 
+## 2026-12-30 - 1.64.1: new file addresses with every version
+
+What: The styles and scripts of the plugin (button and panel, settings page) are loaded with their own parameter, `?wmacs=<plugin version>`, instead of `?ver=` (`wmacs_asset_url()` in `inc/widget.php`). No other code changes.
+Why: A theme can write its own version into `?ver=` for every file; our themes do. The address then stays the same after an update of the plugin, and a browser that keeps files for months shows the new HTML with the old style. After the update to 1.64 the settings page looked broken until the browser cache was cleared. The panel was safe in 1.64 because its files had new names, but not in the versions after it.
+Verify: View source of a page: `.../wemake-acs/assets/css/widget.css?wmacs=1.64.1`. Tested on a scratch WordPress with a filter that does the same as our themes and with files that browsers keep for 120 days: 1.63.2 -> 1.64 gives the broken settings page, 1.63.2 -> 1.64.1 and 1.64 -> 1.64.1 the right one, without clearing anything.
+Rollback: Publish a release with the previous code and a higher version.
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-12-30 - 1.64: own widget, new design
 
 What:
