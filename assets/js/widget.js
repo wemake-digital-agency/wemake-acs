@@ -6,13 +6,10 @@
         STORE = "wmacs",
         SIZE = "data-wmacs-size",
         // One click on "plus" or "minus", and one step of the slider
-        STEP = 20,
-        FINE = 5,
+        STEP = 5,
         MAX = 200,
         // On a page with more elements the panel answers first and the text follows
-        MANY = 3000,
-        // The slider changes the text many times in a row, so for it a page is long earlier
-        MANY_MOVING = 1000,
+        MANY = 1000,
         // Only one mode of a group can be on
         GROUPS = [["contrast", "contrast-negative", "contrast-light"], ["cursor-w", "cursor-b"]],
         // These change the text, so enlarged text is measured again after them
@@ -44,7 +41,7 @@
             }
 
             if (saved.zoom > 100 && saved.zoom <= MAX && root.querySelector("[data-wmacs-action='zoomIn'], [data-wmacs-action='zoomOut']")) {
-                state.zoom = Math.round(saved.zoom / FINE) * FINE;
+                state.zoom = Math.round(saved.zoom / STEP) * STEP;
             }
         } catch (e) {
             // The storage is blocked: the choice lasts until the page is closed
@@ -460,7 +457,7 @@
         waiting = {modes: modes, text: text, sameText: sameText};
         window.clearTimeout(changeTimer);
 
-        if (document.getElementsByTagName("*").length < (moving ? MANY_MOVING : MANY)) return change();
+        if (document.getElementsByTagName("*").length < MANY) return change();
 
         window.requestAnimationFrame(function () {
             window.clearTimeout(changeTimer);
@@ -492,7 +489,7 @@
 
             if (getComputedStyle(slider).direction === "rtl") part = 1 - part;
 
-            run("zoomTo", 100 + Math.round(Math.min(1, Math.max(0, part)) * (MAX - 100) / FINE) * FINE);
+            run("zoomTo", 100 + Math.round(Math.min(1, Math.max(0, part)) * (MAX - 100) / STEP) * STEP);
         }
 
         slider.addEventListener("input", function () {

@@ -186,8 +186,13 @@ html.wm-plg-acs-cursor-w * {
 }
 
 html.wm-plg-acs-cursor-w :is(a, button, label, select, summary, [role="button"], input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"]),
-html.wm-plg-acs-cursor-w :is(a, button, label, summary, [role="button"]) * {
+html.wm-plg-acs-cursor-w :is(a, button, label, summary, [role="button"]) *,
+html.wm-plg-acs-cursor-w #wemake-plg-acs-frontend :is(a, button, button *, .wm-plg-acs-slider) {
     cursor: url("../img/cursor-w-pointer.png") 17 3, pointer !important;
+}
+
+html.wm-plg-acs-cursor-w #wemake-plg-acs-frontend .wm-plg-acs-step[aria-disabled="true"] {
+    cursor: url("../img/cursor-w-default.png") 6 4, default !important;
 }
 
 html.wm-plg-acs-cursor-b,
@@ -196,6 +201,11 @@ html.wm-plg-acs-cursor-b * {
 }
 
 html.wm-plg-acs-cursor-b :is(a, button, label, select, summary, [role="button"], input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"]),
-html.wm-plg-acs-cursor-b :is(a, button, label, summary, [role="button"]) * {
+html.wm-plg-acs-cursor-b :is(a, button, label, summary, [role="button"]) *,
+html.wm-plg-acs-cursor-b #wemake-plg-acs-frontend :is(a, button, button *, .wm-plg-acs-slider) {
     cursor: url("../img/cursor-b-pointer.png") 17 3, pointer !important;
+}
+
+html.wm-plg-acs-cursor-b #wemake-plg-acs-frontend .wm-plg-acs-step[aria-disabled="true"] {
+    cursor: url("../img/cursor-b-default.png") 6 4, default !important;
 }

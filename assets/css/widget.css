@@ -272,7 +272,8 @@
     gap: 6px !important;
 }
 
-/* A wide bar like the brightness of a phone. The filled part always covers the handle, which is 22px wide */
+/* A wide bar like the brightness of a phone. The handle is 22px wide and not visible: the edge of the
+   filled part shows where it is */
 
 #wemake-plg-acs-frontend .wm-plg-acs-slider {
     --wmacs-side: left;
@@ -283,8 +284,12 @@
     border: 1px solid var(--wmacs-fill) !important;
     border-radius: 12px !important;
     background: linear-gradient(var(--wmacs-fill), var(--wmacs-fill)) var(--wmacs-side) / calc(22px + (100% - 22px) * var(--wmacs-level, 0)) 100% no-repeat border-box var(--wmacs-bg) !important;
-    cursor: pointer !important;
+    cursor: grab !important;
     touch-action: pan-y !important;
+}
+
+#wemake-plg-acs-frontend .wm-plg-acs-slider:active {
+    cursor: grabbing !important;
 }
 
 #wemake-plg-acs-frontend[dir="rtl"] .wm-plg-acs-slider {
@@ -305,7 +310,7 @@
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background: linear-gradient(var(--wmacs-icon), var(--wmacs-icon)) center / 4px 18px no-repeat !important;
+    background: none !important;
     box-shadow: none !important;
     transform: none !important;
 }
@@ -325,7 +330,7 @@
     height: 100% !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background: linear-gradient(var(--wmacs-icon), var(--wmacs-icon)) center / 4px 18px no-repeat !important;
+    background: none !important;
 }
 
 #wemake-plg-acs-frontend .wm-plg-acs-zoom-label {
