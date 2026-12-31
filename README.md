@@ -42,8 +42,10 @@ A new tool: a setting in `wmacs_get_options()` (group `tools`), its action in `w
 the rules for `html.wm-plg-acs-<action>` in `modes.css`. With `'since' => '<version>'` it is on also on sites that already saved their settings.
 
 "Stop animations" stops CSS animations and transitions, videos that play by themselves, Owl Carousel, Slick, Swiper,
-FlexSlider, `<marquee>` and `.md-marquee`. It doesn't stop GIFs, canvas, videos in an iframe (YouTube, Vimeo) or movement by
-another script: for that a theme checks the class `wm-plg-acs-motion` on `<html>`.
+FlexSlider, endless Lottie animations (the global `lottie` or `bodymovin`), `<marquee>`, `.md-marquee` and `.wm-poweredby`. It
+doesn't stop GIFs, canvas, videos in an iframe (YouTube, Vimeo) or movement by another script: for that a theme checks the class
+`wm-plg-acs-motion` on `<html>`. A video plays on while the tool is on only if the visitor started it after that, with a click;
+a video that has played by itself before needs the click on it or on a button over it (`startedByVisitor()` in `widget.js`).
 
 A theme may move the button: `#wemake-plg-acs-frontend { top: 200px }`.
 

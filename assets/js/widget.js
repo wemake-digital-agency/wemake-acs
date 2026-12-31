@@ -20,7 +20,9 @@
         state = {on: [], zoom: 100},
         held = [],
         userVideos = [],
-        lastUserAction = 0,
+        selfVideos = [],
+        lastClick = null,
+        stopping = false,
         watching = false,
         measureStyle,
         restored = [],
@@ -192,7 +194,8 @@
     }
 
     function stopMotion() {
-        var $ = window.jQuery;
+        var $ = window.jQuery,
+            lottie = window.lottie || window.bodymovin;
 
         document.querySelectorAll("video").forEach(function (video) {
             // Only videos that play by themselves, not one that the visitor started
@@ -222,6 +225,13 @@
             if (slick && slick.options.autoplay && !slick.paused) hold(el, function () { slick.slickPause(); }, function () { slick.slickPlay(); });
         });
 
+        // Only endless ones. One that plays once ends by itself, and a page can wait for its end (a loading screen)
+        if (lottie && lottie.getRegisteredAnimations) {
+            lottie.getRegisteredAnimations().forEach(function (film) {
+                if (film.loop === true && !film.isPaused) hold(film, function () { film.pause(); }, function () { film.play(); });
+            });
+        }
+
         if (!$ || !$.fn) return;
 
         document.querySelectorAll(".owl-loaded").forEach(function (el) {
@@ -244,9 +254,13 @@
         window.clearInterval(motionTimer);
 
         if (isOn("motion")) {
+            // "Stop" is for everything that moves now. Only what the visitor starts after it goes on
+            if (!stopping) userVideos = [];
+            stopping = true;
             stopMotion();
             motionTimer = window.setInterval(stopMotion, 1000);
         } else {
+            stopping = false;
             held.forEach(function (item) {
                 try {
                     item.resume();
@@ -258,17 +272,61 @@
         }
     }
 
+    // Did the visitor start this video? A theme starts its videos when they come into view, so a touch or a key that
+    // scrolls the page says nothing: only a click does. A video that has played by itself before needs a click on it
+    // or on a button over it
+    function startedByVisitor(video) {
+        var click = lastClick, box;
+
+        if (!click || Date.now() - click.time > 1000) return false;
+        if (click.target === video || selfVideos.indexOf(video) < 0) return true;
+
+        box = video.getBoundingClientRect();
+
+        return click.x >= box.left && click.x <= box.right && click.y >= box.top && click.y <= box.bottom;
+    }
+
     function watchVideos() {
-        ["pointerdown", "keydown"].forEach(function (type) {
-            document.addEventListener(type, function (e) {
-                if (!root.contains(e.target)) lastUserAction = Date.now();
-            }, true);
+        function clicked(e) {
+            var target = e.target, box;
+
+            // Not a click that a script of the page made
+            if (!e.isTrusted || !target.closest || root.contains(target)) return;
+
+            box = target.getBoundingClientRect();
+            // A click from the keyboard has no place on the screen
+            lastClick = {
+                time: Date.now(),
+                target: target,
+                x: e.detail ? e.clientX : box.left + box.width / 2,
+                y: e.detail ? e.clientY : box.top + box.height / 2
+            };
+        }
+
+        document.addEventListener("click", clicked, true);
+
+        // The browser's own buttons on a video and buttons made of other tags don't always send a click
+        document.addEventListener("pointerup", function (e) {
+            if (e.target.tagName === "VIDEO" && e.target.controls) clicked(e);
+        }, true);
+
+        document.addEventListener("keydown", function (e) {
+            if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("video, [role='button']")) clicked(e);
+        }, true);
+
+        document.querySelectorAll("video").forEach(function (video) {
+            if (!video.paused || video.played.length) selfVideos.push(video);
         });
 
         document.addEventListener("play", function (e) {
-            if (Date.now() - lastUserAction < 1000) {
+            if (startedByVisitor(e.target)) {
                 if (userVideos.indexOf(e.target) < 0) userVideos.push(e.target);
-            } else if (isOn("motion")) {
+                return;
+            }
+
+            if (selfVideos.indexOf(e.target) < 0) selfVideos.push(e.target);
+
+            if (isOn("motion")) {
                 // Not at once: a theme can start its video again after every pause
                 window.clearTimeout(videoTimer);
                 videoTimer = window.setTimeout(stopMotion, 300);

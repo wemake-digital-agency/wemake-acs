@@ -178,6 +178,22 @@ html.wm-plg-acs-motion .md-marquee > div {
     margin-left: 0 !important;
 }
 
+/* The "Powered by WeMake" line of our themes: a script lights the letters one by one with a jumping dot, without end.
+   It stays as at the end of a round. No !important for the color, the contrast modes have their own */
+
+html.wm-plg-acs-motion .wm-poweredby-letter::before,
+html.wm-plg-acs-motion .wm-poweredby-letter::after {
+    visibility: hidden !important;
+}
+
+html.wm-plg-acs-motion .wm-poweredby-letter path {
+    animation: none !important;
+}
+
+html.wm-plg-acs-motion .wm-poweredby-letter:is(.l1, .l2) path {
+    fill: #116FFF;
+}
+
 /* Cursors */
 
 html.wm-plg-acs-cursor-w,

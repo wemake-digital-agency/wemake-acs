@@ -3,6 +3,18 @@
 Releases and other changes, newest on top. Every entry: What, Why, Verify, Rollback, Task.
 Versions before 1.62.1 have no entries here; see the git history.
 
+## 2026-12-31 - 1.64.2: "Stop animations" works on phones
+
+What:
+- Videos of the theme stop on a phone too. A video that started within a second after a touch counted as started by the visitor and was never stopped. On a phone every scroll begins with a touch, and themes start their videos when they come into view. Now only a real click counts (`startedByVisitor()` in `assets/js/widget.js`), not a touch or a key that scrolls and not a click made by a script; a video that has played by itself before needs the click on it or on a button over it.
+- Turning the tool on stops everything that moves at that moment, also a muted or looped video that the visitor started earlier. What the visitor starts after that plays.
+- Endless Lottie animations stop (the global `lottie` or `bodymovin`). One that plays once is left alone: it ends by itself, and a page can wait for its end.
+- The "Powered by WeMake" line of our themes (`.wm-poweredby`) stands still, all letters visible, without the jumping dot (`assets/css/modes.css`).
+Why: Found on a phone: the banner video of a site kept playing with "Stop animations" on. With a mouse it stopped, because a wheel is not a touch.
+Verify: On a phone open a page with a banner video, scroll down and back up, turn "Stop animations" on: the video stands, also after more scrolling. Tested with real touch events in Chrome with a phone profile: a page with videos, a slider, running lines and Lottie, before and after the fix; the same touches in WebKit with imitated playback (this build can't play video). Not tested: a real iPhone.
+Rollback: Publish a release with the previous code and a higher version.
+Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
+
 ## 2026-12-30 - 1.64.1: new file addresses with every version
 
 What: The styles and scripts of the plugin (button and panel, settings page) are loaded with their own parameter, `?wmacs=<plugin version>`, instead of `?ver=` (`wmacs_asset_url()` in `inc/widget.php`). No other code changes.
