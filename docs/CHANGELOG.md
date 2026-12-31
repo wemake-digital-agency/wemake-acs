@@ -11,7 +11,7 @@ What:
 - Endless Lottie animations stop (the global `lottie` or `bodymovin`). One that plays once is left alone: it ends by itself, and a page can wait for its end.
 - The "Powered by WeMake" line of our themes (`.wm-poweredby`) stands still, all letters visible, without the jumping dot (`assets/css/modes.css`).
 Why: Found on a phone: the banner video of a site kept playing with "Stop animations" on. With a mouse it stopped, because a wheel is not a touch.
-Verify: On a phone open a page with a banner video, scroll down and back up, turn "Stop animations" on: the video stands, also after more scrolling. Tested with real touch events in Chrome with a phone profile: a page with videos, a slider, running lines and Lottie, before and after the fix; the same touches in WebKit with imitated playback (this build can't play video). Not tested: a real iPhone.
+Verify: On a phone open a page with a banner video, scroll down and back up, turn "Stop animations" on: the video stands, also after more scrolling. Tested with real touch events in Chrome with a phone profile: a page with videos, a slider, running lines and Lottie, before and after the fix; the same touches in WebKit with imitated playback (this build can't play video). Before the release also checked by hand on a real phone, on a live site. Not tested: iPhone and Android separately.
 Rollback: Publish a release with the previous code and a higher version.
 Task: https://task.nexfield.day/t/t_1fac9c27c6c949bfbad0
 
